@@ -725,6 +725,26 @@
       fragment.append(button);
     });
     container.replaceChildren(fragment);
+    // The phone map offers the same areas as one dropdown instead of a
+    // sideways strip of chips.
+    const select = $('#region-select');
+    const options = [];
+    let optgroup = null;
+    for (const node of container.children) {
+      if (node.classList.contains('region-group')) {
+        optgroup = document.createElement('optgroup');
+        optgroup.label = node.textContent;
+        options.push(optgroup);
+        continue;
+      }
+      const option = document.createElement('option');
+      option.value = node.dataset.region;
+      option.textContent = `${node.firstChild.textContent}（${node.lastChild.textContent}）`;
+      option.selected = node.dataset.region === region;
+      (optgroup || { append:item => options.push(item) }).append(option);
+    }
+    select.replaceChildren(...options);
+    select.value = region;
   }
   function matchesRegion(place, target = region) {
     if (target === 'all') return true;
@@ -1155,10 +1175,6 @@
     openMapPop();
     resetView();
     renderMarkers();
-    // Seventeen city chips overflow the strip; bring the chosen one into view.
-    const tools = $('#map-pop-tools');
-    const chip = tools.querySelector('#region-controls [aria-pressed="true"]');
-    if (chip) tools.scrollLeft += chip.getBoundingClientRect().left - tools.getBoundingClientRect().left - 12;
   }
   // The board gets its pieces back as soon as the pop-out closes, not a task
   // later when the close event arrives; the event covers every other way out.
@@ -1382,7 +1398,7 @@
       .map(place => ({ place, month:visitsOf(place).at(-1) }))
       .filter(item => item.month)
       .sort((a, b) => b.month.localeCompare(a.month) || collator.compare(a.place.zh, b.place.zh))
-      .slice(0, 12);
+      .slice(0, 8);
     strip.hidden = !recent.length;
     strip.replaceChildren(...recent.map(({ place, month }) => {
       const button = makeElement('button', 'recent-stamp');
@@ -1643,56 +1659,18 @@
     choice.addEventListener('click', () => { chooseCategory(choice.dataset.category); menu.close(); const b = $('#collection-menu-button'); if (b) b.focus(); });
   });
   document.querySelectorAll('.collection-pill').forEach(pill => {
-    pill.addEventListener('click', () => { chooseCategory(pill.dataset.category, true); pill.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); });
+    pill.addEventListener('click', () => chooseCategory(pill.dataset.category));
   });
-  // Carousel: arrow buttons + keyboard for the collection pills
-  (() => {
-    const scroller = $('#atlas-collections-in');
-    const prev = $('#carousel-prev');
-    const next = $('#carousel-next');
-    const pills = document.querySelectorAll('.collection-pill');
-    if (!scroller || !prev || !next || !pills.length) return;
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      const atStart = scroller.scrollLeft <= 2;
-      const atEnd = scroller.scrollLeft >= max - 2;
-      prev.hidden = atStart && max > 2;
-      next.hidden = atEnd && max > 2;
-      // Hide both when no overflow
-      if (max <= 2) { prev.hidden = true; next.hidden = true; }
-      prev.disabled = atStart;
-      next.disabled = atEnd;
-    };
-    const scrollByAmount = () => {
-      const w = scroller.clientWidth;
-      return Math.max(140, Math.floor(w * 0.6));
-    };
-    prev.addEventListener('click', () => scroller.scrollBy({ left: -scrollByAmount(), behavior: 'smooth' }));
-    next.addEventListener('click', () => scroller.scrollBy({ left: scrollByAmount(), behavior: 'smooth' }));
-    scroller.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    // Keyboard: ArrowLeft/Right on focused pill moves focus and selects
-    pills.forEach((pill, i) => {
-      pill.addEventListener('keydown', e => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const dir = e.key === 'ArrowRight' ? 1 : -1;
-          const target = pills[(i + dir + pills.length) % pills.length];
-          target.focus();
-          target.click();
-        }
-      });
-    });
-    // Initial and after category change, ensure active pill is visible
-    document.addEventListener('atlas:categorychange', () => {
-      const active = document.querySelector('.collection-pill.is-active');
-      if (active) active.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-      setTimeout(update, 50);
-    });
-    update();
-    // Also update after fonts/layout settle
-    setTimeout(update, 200);
-  })();
+  // Arrow keys move between the collection cards, as in any tab list.
+  const pills = [...document.querySelectorAll('.collection-pill')];
+  pills.forEach((pill, i) => pill.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const target = pills[(i + (event.key === 'ArrowRight' ? 1 : -1) + pills.length) % pills.length];
+    target.focus();
+    target.click();
+  }));
+  $('#region-select').addEventListener('change', event => chooseRegion(event.target.value));
   $('#region-controls').addEventListener('click',event => {
     const button = event.target.closest('button[data-region]');
     if (button) chooseRegion(button.dataset.region);
