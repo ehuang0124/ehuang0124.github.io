@@ -876,6 +876,11 @@
     else setView(viewAround(place.x,place.y,category === 'cities' ? 140 : category === 'jp' ? 45 : 83));
   }
   function resetView() { setView(defaultView()); }
+  function revealPlace(place) {
+    const marginX = view.w * .1, marginY = view.h * .1;
+    if (place.x >= view.x + marginX && place.x <= view.x + view.w - marginX && place.y >= view.y + marginY && place.y <= view.y + view.h - marginY) return;
+    setView({ ...view, x:place.x - view.w / 2, y:place.y - view.h / 2 });
+  }
 
   // Draw land once, then change its ink / interactivity for the active layer.
   const countryPaths = new Map();
@@ -1094,7 +1099,8 @@
   // full-screen dialog, and the real detail panel rides in a bottom sheet inside
   // it, so stamping, account prompts, history and companions keep one source.
   // Desktop keeps the side-by-side board and never runs any of this.
-  const mobileLayout = matchMedia('(max-width: 840px)');
+  // Phones only: every iPad, portrait included, gets the side-by-side board.
+  const mobileLayout = matchMedia('(max-width: 700px)');
   const mapPop = $('#map-pop');
   const mobileStampDialog = $('#mobile-stamp-dialog');
   const stampPanel = $('.stamp-panel');
@@ -1436,7 +1442,9 @@
     const phone = mobileLayout.matches;
     const opened = phone && openMapPop();
     renderDetail();
-    if (focus) focusPlace(place);
+    // On a computer or iPad the map holds still: a place already in view is
+    // only highlighted, one outside it is panned in at the same zoom.
+    if (focus) { if (phone) focusPlace(place); else revealPlace(place); }
     else if (opened) resetView();
     renderMap();
     renderDirectory();
@@ -1448,8 +1456,12 @@
       pinPlace(place);
       revealListRow();
     } else if (fromIndex) {
+      // Scroll back to the board only when most of it is off screen.
       const target = $('.atlas-grid');
-      target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      const box = target.getBoundingClientRect();
+      if (box.top < -box.height / 4 || box.top > innerHeight / 2) {
+        target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+      }
     }
   }
   function chooseCategory(next,focusTab = false) {
@@ -1495,6 +1507,7 @@
   // Delegate all map selection so country paths, state shapes, and marker hits stay clickable.
   // A drag or pinch must never also count as a tap on whatever was under it.
   let suppressClick = false;
+  let lastPointerType = 'mouse';
   function clientToSvg(clientX, clientY) {
     const matrix = svg.getScreenCTM();
     if (!matrix) return { x:view.x + view.w / 2, y:view.y + view.h / 2 };
@@ -1526,13 +1539,14 @@
     const place = catalogue[category].find(item => item.id === id);
     // From the whole world, the first tap only opens the continent: the place
     // becomes the current card, and the next tap opens its postcard.
-    if (place && (category === 'countries' || category === 'cities') && region === 'all' && WORLD_AREA[place.region]) {
+    if (place && mobileLayout.matches && (category === 'countries' || category === 'cities') && region === 'all' && WORLD_AREA[place.region]) {
       selectedByCategory[category] = id;
       chooseRegion(place.region);
       peekPlace(id);
       return;
     }
-    if (target.matches('.map-point,.country-hit') && ambiguousTap(event)) return;
+    // Zoom-to-choose is for a fingertip on a phone; an iPad or computer map holds still.
+    if (mobileLayout.matches && lastPointerType === 'touch' && target.matches('.map-point,.country-hit') && ambiguousTap(event)) return;
     selectPlace(id,true);
   });
 
@@ -1547,6 +1561,7 @@
   }
   svg.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    lastPointerType = event.pointerType || 'mouse';
     suppressClick = false;
     pointers.set(event.pointerId, { x:event.clientX, y:event.clientY });
     if (pointers.size === 1) gesture = { type:'pending', id:event.pointerId, x:event.clientX, y:event.clientY, origin:{ ...view } };
@@ -1910,7 +1925,7 @@
     cityDialog.close();
     region = 'all';query = '';$('#place-search').value = '';
     selectedByCategory.cities = raw.id;
-    updateCategoryUI();renderRegions();renderDetail();focusPlace(selectedPlace());renderMap();renderDirectory(true);
+    updateCategoryUI();renderRegions();renderDetail();(mobileLayout.matches ? focusPlace : revealPlace)(selectedPlace());renderMap();renderDirectory(true);
     showMessage('城市已加入；選月份蓋章。','success');
     if (mobileLayout.matches) { openMapPop(); focusPlace(selectedPlace()); openMobileStamp(); pinPlace(selectedPlace()); revealListRow(); }
     else $('.stamp-panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'});

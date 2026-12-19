@@ -257,7 +257,6 @@ a{color:inherit}
 @media(max-width:840px){
   .intro{grid-template-columns:1fr auto;gap:24px;padding:45px 0}.postcard-art{width:245px;height:213px}.art-postmark{right:17px;top:48px;width:120px;height:120px}.art-postmark strong{font-size:20px}.art-address{left:23px;top:85px;font-size:9px}.art-waves{right:-79px;top:100px}
   .category-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin}.category-tab{flex:0 0 175px;scroll-snap-align:start}.tab-label small{font-size:8px}
-  .atlas-grid{grid-template-columns:1fr}.map-column{border-right:0;border-bottom:2px dashed var(--line)}.map-surface{height:465px;min-height:0;flex:none}.stamp-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}.stamp-panel-top,.stamp-panel-foot{grid-column:1/-1}.stamp-panel-inner{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding:25px}.place-heading{grid-column:1}.impression-paper{grid-column:2;grid-row:1/4;margin:0;min-height:268px}.stamp-fields{grid-column:1;margin-top:15px}.stamp-history,.delete-city{grid-column:1/-1}
   .place-list{grid-template-columns:repeat(2,minmax(0,1fr))}.backup{grid-template-columns:50px 1fr}.backup-actions{grid-column:2}
 }
 @media(max-width:600px){
