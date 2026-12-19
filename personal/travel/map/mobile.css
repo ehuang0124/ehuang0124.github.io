@@ -42,8 +42,8 @@
   .region-card.wide .region-thumb{grid-row:1/4}
   .region-thumb{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:8px;background:var(--ng-navy-soft)}
   .thumb-land{fill:var(--ng-paper-deep)}
-  .thumb-shape,.thumb-dot{fill:color-mix(in srgb,var(--family-tint,#98a099) var(--tile-light,30%),var(--ng-white));stroke:var(--ng-white);stroke-width:.5;vector-effect:non-scaling-stroke}
-  .thumb-shape.done,.thumb-dot.done{fill:color-mix(in srgb,var(--family-tint,#98a099) var(--tile-solid,80%),var(--ng-white))}
+  .thumb-shape,.thumb-dot{fill:var(--ng-white);stroke:var(--ng-line-strong,#c9c6bc);stroke-width:.5;vector-effect:non-scaling-stroke}
+  .thumb-shape.done,.thumb-dot.done{fill:color-mix(in srgb,var(--family-tint,#98a099) var(--tile-solid,80%),var(--ng-white));stroke:var(--ng-white)}
   .region-card-name{padding:0 4px;font:900 15px/1.25 var(--ng-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .region-card-count{position:absolute;top:12px;right:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ng-white) 92%,transparent);font:700 11px var(--ng-grotesk);color:var(--ng-muted)}
   .region-card-count b{font-size:14px;color:var(--ng-ink)}

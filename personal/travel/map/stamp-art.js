@@ -804,6 +804,13 @@
     'na-us-newengland':'lighthouse', 'na-us-alaska':'aurora', 'na-us-hawaii':'hula',
     'na-us-territories':'coral', 'na-ca':'maple'
   };
+  // Prefectures by JIS code; the rest fall back to their travel region.
+  const JP_PREF = {
+    '01':'lavender', '05':'rice', '09':'pagoda', '13':'skyline', '14':'buddha', '15':'rice',
+    '16':'snowpeak', '19':'fuji', '20':'snowpeak', '22':'tea', '23':'castle', '24':'torii',
+    '26':'geisha', '27':'castle', '28':'castle', '29':'buddha', '34':'torii', '40':'torii',
+    '43':'volcano', '46':'volcano', '47':'wave'
+  };
   const JP_REGION = { hokkaido:'snowpeak', tohoku:'fjord', kanto:'sakura', chubu:'snowpeak', west:'pagoda', kyushu:'volcano', islands:'coral' };
 
   function pick(table, key, fallback) { return (key && table[key]) || fallback; }
@@ -830,7 +837,7 @@
         if (!id) { id = pick(NA_REGION, place.region, 'mountain'); scope = 'region'; }
       }
     } else if (place.category === 'jp') {
-      id = pick(JP_PARK, place.id, null);
+      id = place.isPref ? pick(JP_PREF, place.prefCode, null) : pick(JP_PARK, place.id, null);
       if (!id) { id = pick(JP_REGION, place.region, 'sakura'); scope = 'region'; }
     }
     if (!id) { id = pick(REGION, place.region, 'sun'); scope = 'region'; }
@@ -846,7 +853,7 @@
   }
   window.TravelAtlasStampArt = {
     kinds: KINDS, art: ART, motifs: MOTIFS, country: COUNTRY, city: CITY,
-    usPark: US_PARK, caPark: CA_PARK, jpPark: JP_PARK, state: STATE, region: REGION,
+    usPark: US_PARK, caPark: CA_PARK, jpPark: JP_PARK, jpPref: JP_PREF, state: STATE, region: REGION,
     find: resolve, render, label
   };
 })();
