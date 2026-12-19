@@ -918,7 +918,7 @@ async function main() {
     Object.defineProperty(page.window.navigator, 'onLine', { value:true, configurable:true });
     await account.flush();
     await page.settle(); await page.settle();
-    assert.equal(badgeFor('2026-01')?.textContent, '已同步', 'a confirmed record says so');
+    assert.equal(badgeFor('2026-01'), null, 'a confirmed record carries no badge');
     assert.equal(server.tables.stamps.filter(row => row.visit_month === '2026-01-01' && row.user_id === traveller.id).length, 1, 'a retry never duplicates the record');
 
     // A refused write stays visible with its own retry.
@@ -932,7 +932,7 @@ async function main() {
     server.setWriteFailure(null);
     click(page.window, retry);
     await page.settle(); await page.settle(); await page.settle();
-    assert.equal(badgeFor('2026-02')?.textContent, '已同步', 'the retry reaches the cloud');
+    assert.equal(badgeFor('2026-02'), null, 'the retry reaches the cloud');
     assert.equal(server.tables.stamps.filter(row => row.visit_month === '2026-02-01' && row.user_id === traveller.id).length, 1, 'the retry stores one record');
     console.log('PASS sync state: waiting, confirmed, failed with retry, no duplicates');
   }

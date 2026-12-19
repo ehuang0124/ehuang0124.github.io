@@ -100,7 +100,7 @@ const root = path.resolve(__dirname, '..');
       // On narrow screens a place selection opens the postcard dialog; close it
       // before continuing with the account flow behind it.
       if (await page.locator('#mobile-stamp').evaluate(panel => !panel.hidden)) {
-        await page.locator('#mobile-stamp-close').click();
+        await page.locator('#map-pop-close').click();
         await page.locator('#mobile-stamp').waitFor({ state:'hidden' });
       }
       await page.locator('#sign-in').click();
