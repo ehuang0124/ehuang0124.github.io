@@ -415,7 +415,6 @@
     $('#board-visited').textContent = stampCount(category);
     $('#board-total').textContent = catalogue[category].length;
     renderRegionIndex();
-    renderRecentStamps();
     updateMapPopHead();
     // The stamp book (book.js) redraws from the same records whenever they move.
     document.dispatchEvent(new CustomEvent('atlas:stamps'));
@@ -570,7 +569,6 @@
     $('#place-code').setAttribute('aria-label', code ? `城市代碼 ${code}` : '');
     $('#place-code').hidden = !code;
     $('#place-en').textContent = place.en === place.zh ? '' : place.en.toUpperCase();
-    $('#place-location').textContent = areaLabel(place);
     paint($('.place-heading'), place);
     paint(mobileStamp, place);
     const legacyNote = $('#legacy-note');
@@ -687,12 +685,9 @@
   function renderCompanionControls(place) {
     const chips = $('#companion-chips');
     const manage = $('#companion-manage');
-    const note = $('#companion-note');
-    const others = cloudMode() ? [...atlasAccount.profiles.values()].filter(profile => profile.id !== atlasAccount.user?.id && profile.discoverable !== false) : [];
     if (!cloudMode()) {
       chips.replaceChildren();
       manage.hidden = true;
-      note.textContent = '';
       return;
     }
     if (!signedIn()) {
@@ -701,7 +696,6 @@
       manage.disabled = false;
       $('#companion-manage-label').textContent = '登入後標記旅伴';
       $('.companion-manage-plus').textContent = '＋';
-      note.textContent = '登入後可以標記一起旅行的朋友。';
       return;
     }
     manage.hidden = false;
@@ -710,9 +704,6 @@
     $('#companion-manage-label').textContent = ids.length ? `編輯同行旅伴（${ids.length}）` : '標記旅伴';
     $('.companion-manage-plus').textContent = ids.length ? '→' : '＋';
     renderCompanionChips(ids);
-    if (!others.length) note.textContent = '目前沒有可標記的旅伴；其他旅人建立帳號並開放被標記後，就可以選擇。';
-    else if (!ids.length) note.textContent = '你可以標記這趟旅程的同行者，蓋章後會一起顯示在共同旅程裡。';
-    else note.textContent = '';
   }
 
   function renderRegions() {
@@ -1350,33 +1341,6 @@
     const field = $('#place-search');
     field.scrollIntoView({ block:'center', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     field.focus({ preventScroll:true });
-  });
-  // The latest stamps of the open collection, newest first; each one opens its place.
-  function renderRecentStamps() {
-    const strip = $('#recent-stamps');
-    const recent = catalogue[category]
-      .map(place => ({ place, month:visitsOf(place).at(-1) }))
-      .filter(item => item.month)
-      .sort((a, b) => b.month.localeCompare(a.month) || collator.compare(a.place.zh, b.place.zh))
-      .slice(0, 8);
-    strip.hidden = !recent.length;
-    strip.replaceChildren(...recent.map(({ place, month }) => {
-      const button = makeElement('button', 'recent-stamp');
-      button.type = 'button';
-      button.dataset.place = place.id;
-      paint(button, place);
-      const flag = flagImage(place);
-      if (flag) button.append(flag);
-      const time = makeElement('time', '', printedDate(month));
-      time.dateTime = month;
-      button.append(makeElement('span', '', place.zh), time);
-      button.setAttribute('aria-label', `${place.zh}，${printedDate(month)}`);
-      return button;
-    }));
-  }
-  $('#recent-stamps').addEventListener('click', event => {
-    const button = event.target.closest('button[data-place]');
-    if (button) selectPlace(button.dataset.place, true, true);
   });
   mobileLayout.addEventListener('change', () => {
     if (!mobileLayout.matches) closeMapPop();

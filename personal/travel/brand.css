@@ -941,7 +941,6 @@ section.hero .hero-credit{top:22px;bottom:auto;right:16px;color:rgba(255,255,255
 .place-kind{font-family:var(--ng-grotesk);font-weight:700;color:var(--ng-red)}
 .place-heading h2{font-family:var(--ng-sans);font-weight:900;letter-spacing:.02em}
 .place-heading #place-en{font-family:var(--ng-grotesk);font-weight:700;color:var(--ng-navy)}
-.place-heading #place-location{color:var(--ng-ink-soft)}
 #place-code{border:1px solid rgba(201,32,47,.4);border-radius:var(--ng-r-sm);color:var(--ng-red);font-family:var(--ng-grotesk);font-weight:700;background:var(--ng-paper)}
 .city-code{border:1px solid rgba(201,32,47,.3);border-radius:6px;color:var(--ng-red);font-family:var(--ng-grotesk);font-weight:700}
 .impression-paper{
@@ -1120,7 +1119,6 @@ section.hero .hero-credit{top:22px;bottom:auto;right:16px;color:rgba(255,255,255
 .account-list{color:var(--ng-ink-soft)}
 .account-list li::marker{color:var(--ng-red)}
 .companion-block{border-top:1px dashed var(--ng-line)}
-#companion-label{color:var(--ng-ink-soft)}
 .companion-manage{color:var(--ng-red-dark)}
 .companion-chip,.friends-tabs button,.companion-option{
   border:1px solid var(--ng-line);
@@ -1131,7 +1129,6 @@ section.hero .hero-credit{top:22px;bottom:auto;right:16px;color:rgba(255,255,255
 .companion-chip{border-radius:999px}
 .companion-chip img,.companion-chip .companion-initial,
 .companion-option img,.companion-option .companion-initial{background:var(--ng-paper);color:var(--ng-ink-soft)}
-.companion-note{color:var(--ng-muted)}
 .friends{background:var(--ng-white);border:1px solid var(--ng-line);border-radius:var(--ng-r-lg)}
 .friends-head{border-bottom:1px solid var(--ng-line)}
 .friends h2{font-family:var(--ng-sans);font-weight:900;letter-spacing:.02em}

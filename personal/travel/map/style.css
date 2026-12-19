@@ -147,7 +147,6 @@ a{color:inherit}
 .place-kind{margin:0 0 9px;font:700 9px var(--mono);letter-spacing:.2em;color:var(--rust)}
 .place-heading h2{margin:0;font:700 clamp(27px,2.5vw,36px)/1.25 var(--serif);letter-spacing:.03em;overflow-wrap:anywhere}
 .place-heading #place-en{margin:4px 0 0;color:var(--teal);font:600 10px/1.5 var(--mono);letter-spacing:.18em;text-transform:uppercase;overflow-wrap:anywhere}
-.place-heading #place-location{margin:12px 0 0;font-size:11px;color:var(--ng-muted);letter-spacing:.05em}
 .impression-paper{position:relative;display:flex;justify-content:center;align-items:center;min-height:268px;margin:20px 0 19px;padding:12px 12px 42px;background:var(--stamp-paper);border:1px solid var(--ng-line);overflow:hidden}
 .impression-paper:before{content:"";position:absolute;inset:6px;border:1px dashed var(--ng-line);pointer-events:none}
 .paper-corner,.paper-hint{position:absolute;font:600 8px/1.3 var(--mono);letter-spacing:.12em;color:var(--ng-line)}
@@ -370,7 +369,6 @@ a{color:inherit}
 .account-menu{width:256px;max-width:calc(100vw - 32px)}
 .companion-block{margin:15px 0 0;padding:13px 0 0;border-top:1px dashed var(--ng-line)}
 .companion-head{display:grid;gap:9px}
-#companion-label{font-size:12px;font-weight:700;color:var(--ng-ink-soft)}
 .companion-manage{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;padding:10px 14px;border:1.5px solid var(--ng-red);border-radius:999px;background:var(--ng-red-tint);color:var(--ng-red-dark);font-size:13px;font-weight:800;line-height:1.3;text-align:left;transition:background .16s,transform .16s}
 .companion-manage:hover{background:var(--ng-red);color:var(--ng-white);transform:translateY(-1px)}
 .companion-manage:active{transform:translateY(1px)}
@@ -389,8 +387,6 @@ a{color:inherit}
 .companion-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .companion-chip button{display:grid;place-items:center;width:26px;height:26px;margin:-4px -5px -4px 0;border:0;border-radius:50%;background:transparent;color:var(--ng-ink-soft);padding:0;font-size:16px;line-height:1}
 .companion-chip button:hover{background:var(--ng-red-tint);color:var(--ng-red-dark)}
-.companion-note{margin:7px 0 0;font-size:10px;line-height:1.7;color:var(--ng-muted)}
-.companion-note:empty{display:none}
 .friends{margin:34px 0 0;padding:26px 29px 22px;border:1px solid var(--line);background:var(--card)}
 .friends-head{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:14px 24px;border-bottom:1px solid var(--ng-line);padding-bottom:14px}
 .friends h2{margin:0;font:500 23px/1.3 var(--serif);letter-spacing:.06em}
@@ -463,11 +459,11 @@ a{color:inherit}
 
 /* Country flags (bundled SVGs, see licenses/LICENSE-country-flag-icons.txt) */
 .flag{display:inline-block;flex:none;width:20px;height:auto;aspect-ratio:3/2;object-fit:cover;border:1px solid rgba(38,51,45,.2);border-radius:2px;background:#ffffff;vertical-align:-2px;box-shadow:0 1px 0 rgba(38,51,45,.07)}
-.item-place-name .flag{width:19px}
+.item-place-name .flag{width:28px}
 .place-flag{display:inline-flex;align-items:center;margin-right:11px}
 .place-flag:empty{display:none}
-.place-flag .flag{width:34px;border-radius:3px;box-shadow:0 1px 0 rgba(38,51,45,.12)}
-.tooltip-flag{width:18px;margin-right:6px;border-color:rgba(255,250,240,.4);vertical-align:-3px;box-shadow:none}
+.place-flag .flag{width:48px;border-radius:3px;box-shadow:0 1px 0 rgba(38,51,45,.12)}
+.tooltip-flag{width:24px;margin-right:6px;border-color:rgba(255,250,240,.4);vertical-align:-3px;box-shadow:none}
 
 /* Sign-in dialog: browser-only passphrase and backend status */
 .local-signin{display:grid;gap:10px;margin:14px 0 0}
@@ -490,7 +486,7 @@ a{color:inherit}
 @media(max-width:600px){
   .site-header{min-height:0;padding:11px 0;gap:8px 10px;flex-wrap:wrap}
   .header-end{width:100%;justify-content:space-between;gap:8px}
-  .place-flag .flag{width:26px}
+  .place-flag .flag{width:42px}
   .account-chip{margin-left:auto}
 }
 
@@ -564,3 +560,6 @@ a{color:inherit}
 .stamp-panel:not(.is-stamped):not(.needs-month) :is(#visit-date-label,.date-stamp-picker){display:none}
 .stamp-panel:not(.is-stamped) .companion-block{display:none}
 .stamp-panel.is-stamped #stamp-button{display:none}
+/* Status lines (stamped, synced, recorded) stay for screen readers only; only
+   a problem the traveller must act on is shown. Each record keeps its own sync badge. */
+.stamp-feedback:not(.error){position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
