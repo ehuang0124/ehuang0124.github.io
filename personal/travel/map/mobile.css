@@ -1,4 +1,5 @@
-/* Map gestures and feedback at every width; the phone layout (<=840px) follows. */
+/* Map gestures and feedback at every width; the phone layout (<=700px) follows,
+   then the one-screen board for computers and iPads (>700px). */
 
 /* ---------- shared: map targets and feedback ---------- */
 .country-hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
@@ -16,7 +17,7 @@
    side-by-side board, so everything here is phone-only. */
 .region-index,.recent-stamps,.map-open,.map-pop,.sheet-toggle,.sheet-steps,.mobile-stamp-close{display:none}
 .mobile-stamp-dialog{border:0;padding:0}
-@media(max-width:840px){
+@media(max-width:700px){
   /* ---- home ---- */
   .atlas-board{border:0;background:transparent;overflow:visible}
   .atlas-grid{display:none}
@@ -168,7 +169,31 @@
   .site-actions{gap:8px}
 }
 
-@media(max-width:840px) and (prefers-reduced-motion:reduce){
+@media(max-width:700px) and (prefers-reduced-motion:reduce){
   .map-pop[open],.map-pop .mobile-stamp-dialog[open]{animation:none}
   .map-point.is-peek .point-halo{animation:none}
+}
+
+/* ---------- computers and iPads: one screen, nothing jumps ----------
+   The board is as tall as the window, so the map and the postcard are seen
+   together. A click never zooms or scrolls the page (see selectPlace); a long
+   postcard scrolls inside its own column instead of pushing the page. */
+@media(min-width:701px){
+  .intro{min-height:180px;padding:26px 32px!important}
+  .atlas-grid{height:clamp(520px,calc(100svh - 150px),920px);scroll-margin-top:90px}
+  .map-column{min-height:0}
+  .map-surface{min-height:0;flex:1}
+  .stamp-panel{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+}
+/* iPad portrait and narrow windows: map on top, postcard in two columns below,
+   still within one screen. */
+@media(min-width:701px) and (max-width:900px){
+  .atlas-grid{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .map-column{border-right:0;border-bottom:2px dashed var(--line)}
+  .stamp-panel{display:block}
+  .stamp-panel-inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 24px;padding:22px 25px}
+  .place-heading{grid-column:1}
+  .impression-paper{grid-column:2;grid-row:1/4;margin:0;min-height:240px}
+  .stamp-fields{grid-column:1;margin-top:15px}
+  .stamp-signatures,.stamp-history,.delete-city{grid-column:1/-1}
 }
