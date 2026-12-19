@@ -1,0 +1,140 @@
+/* The atlas's two views — 旅行地圖 (find and stamp) and 集章冊 (keep and look
+   back) — and the stamp book itself. On computers and iPads the two tabs sit in
+   the header; on phones they become a bottom tab bar within thumb reach. */
+
+[data-view-panel][hidden]{display:none!important}
+
+/* ---------- view tabs ---------- */
+.view-tabs{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid var(--ng-line);border-radius:999px;background:var(--ng-paper)}
+.view-tab{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 16px;border-radius:999px;color:var(--ng-ink-soft);font:700 13px var(--ng-sans);letter-spacing:.04em;text-decoration:none;white-space:nowrap;transition:background .18s,color .18s}
+.view-tab svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.view-tab:hover{color:var(--ng-ink);background:var(--ng-white)}
+.view-tab[aria-current="page"]{background:var(--ng-ink);color:var(--ng-white)}
+.view-tab:focus-visible{outline:2px solid var(--ng-red);outline-offset:2px}
+.view-tab-count{min-width:20px;padding:2px 6px;border-radius:999px;background:var(--ng-red);color:var(--ng-white);font:700 10px/1.3 var(--ng-grotesk);text-align:center}
+.view-tab-count[hidden]{display:none}
+
+/* ---------- book ---------- */
+.book{padding:28px 0 40px}
+.book-head{margin:0 0 22px}
+.book-eyebrow{margin:0 0 10px;font:700 10px/1.5 var(--ng-grotesk);letter-spacing:.3em;color:var(--ng-red)}
+.book-head h1{margin:0;font:800 clamp(32px,4.6vw,54px)/1.15 var(--ng-sans);letter-spacing:.06em;color:var(--ng-ink)}
+.book-head h1:focus{outline:none}
+.book-totals{margin:10px 0 0;font:700 14px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-ink-soft)}
+.book-gate{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 20px;padding:16px 18px;border:1.5px dashed var(--ng-line-strong);border-radius:14px;background:var(--ng-paper)}
+.book-gate[hidden]{display:none}
+.book-gate p{margin:0;font:500 14px/1.6 var(--ng-sans);color:var(--ng-ink-soft)}
+.book-signin,.book-empty-go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--ng-ink);color:var(--ng-white);font:700 14px var(--ng-sans);text-decoration:none;cursor:pointer}
+
+/* collection shelf: progress per collection, doubles as the filter */
+.book-shelf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.book-shelf-item{--accent:var(--ng-ink);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 8px;min-height:76px;padding:12px 14px;border:1.5px solid var(--ng-line);border-radius:12px;background:var(--ng-white);color:var(--ng-ink);text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}
+.book-shelf-item[data-chapter="countries"]{--accent:var(--ng-atlas-world)}
+.book-shelf-item[data-chapter="cities"]{--accent:var(--ng-atlas-cities)}
+.book-shelf-item[data-chapter="na"]{--accent:var(--ng-atlas-na)}
+.book-shelf-item[data-chapter="jp"]{--accent:var(--ng-atlas-jp)}
+.book-shelf-item[data-chapter="okinawa"]{--accent:#3b8e89}
+.book-shelf-item:hover{border-color:var(--ng-line-strong);transform:translateY(-1px)}
+.book-shelf-item[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.book-shelf-item:focus-visible{outline:2px solid var(--ng-red);outline-offset:2px}
+.book-shelf-name{font:800 13px/1.3 var(--ng-sans);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.book-shelf-count{font:700 12px var(--ng-grotesk);color:var(--ng-ink-soft);white-space:nowrap}
+.book-shelf-bar{grid-column:1/-1;height:5px;border-radius:999px;background:linear-gradient(var(--accent),var(--accent)) 0 0/var(--progress,0%) 100% no-repeat,var(--ng-paper-deep)}
+
+/* sort + show-missing */
+.book-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:0 0 8px}
+.book-sort{display:flex;gap:4px;padding:4px;border:1px solid var(--ng-line);border-radius:999px;background:var(--ng-paper)}
+.book-sort button{min-height:36px;padding:0 15px;border:0;border-radius:999px;background:transparent;color:var(--ng-ink-soft);font:700 13px var(--ng-sans);cursor:pointer}
+.book-sort button[aria-pressed="true"]{background:var(--ng-white);color:var(--ng-ink);box-shadow:0 1px 3px rgba(20,25,30,.14)}
+.book-missing{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border:0;background:transparent;color:var(--ng-ink-soft);font:700 13px var(--ng-sans);cursor:pointer}
+.book-missing-box{width:18px;height:18px;border:1.5px solid var(--ng-line-strong);border-radius:5px;background:var(--ng-white)}
+.book-missing[aria-pressed="true"] .book-missing-box{border-color:var(--ng-ink);background:var(--ng-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.5 3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.book-missing:disabled{opacity:.4;cursor:default}
+
+/* pages */
+.book-chapter{margin:26px 0 0}
+.book-chapter-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0;padding:0 0 8px;border-bottom:2px solid var(--ng-ink);font:800 20px var(--ng-sans);letter-spacing:.04em}
+.book-group{margin:18px 0 0}
+.book-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 10px;padding:0 0 6px;border-bottom:1px dashed var(--ng-line-strong);font:800 15px var(--ng-sans);color:var(--ng-ink)}
+.book-group-count{flex:none;font:700 12px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-muted)}
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:14px 10px}
+
+/* one stamp: ink in the place's own map colour, so a stamp and its coloured
+   shape on the map read as the same mark */
+.book-stamp{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:10px 4px 8px;border:0;border-radius:12px;background:transparent;color:var(--family-deep,var(--ng-navy));cursor:pointer;transition:background .18s}
+.book-stamp:hover{background:var(--ng-paper)}
+.book-stamp:focus-visible{outline:2px solid var(--ng-red);outline-offset:1px}
+.book-seal{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:104px;height:104px;border:2.5px solid currentColor;border-radius:49% 51% 52% 48%/51% 50% 50% 49%;transform:rotate(var(--tilt,0deg));box-shadow:inset 0 0 0 4px var(--ng-white),inset 0 0 0 5.2px currentColor;mix-blend-mode:multiply;filter:url(#stamp-rough)}
+.book-seal:before{content:"";position:absolute;inset:8px;border:1.2px dashed currentColor;border-radius:50%;opacity:.55}
+.book-seal .stamp-art{width:64px;height:37px;margin:0}
+.book-seal-name{max-width:80px;margin-top:3px;font:800 12px/1.2 var(--ng-sans);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-stamp-foot{display:flex;align-items:center;gap:6px;min-height:18px;font:700 11px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-ink-soft)}
+.book-stamp-times{padding:1px 6px;border-radius:999px;background:var(--family-deep,var(--ng-navy));color:var(--ng-white);font-size:10px}
+.book-stamp-none{font:600 11px var(--ng-sans);color:var(--ng-muted)}
+/* not yet collected: a pale outline waiting for its ink */
+.book-stamp.is-missing,.book-seal.is-missing{color:var(--ng-muted)}
+.book-stamp.is-missing .book-seal,.book-seal.is-missing{border-style:dashed;border-width:1.5px;box-shadow:none;filter:none;opacity:.6}
+.book-stamp.is-missing .book-seal:before,.book-seal.is-missing:before{display:none}
+.book-stamp.is-missing .stamp-art{opacity:.55}
+
+.book-empty{display:flex;flex-direction:column;align-items:center;gap:14px;margin:26px 0 0;padding:38px 18px;border:1.5px dashed var(--ng-line-strong);border-radius:14px;text-align:center;font:500 14px/1.6 var(--ng-sans);color:var(--ng-ink-soft)}
+.book-empty[hidden]{display:none}
+.book .friends{margin-top:44px}
+
+/* ---------- one stamp's page ---------- */
+.book-detail{width:min(420px,calc(100vw - 32px));max-height:calc(100svh - 48px);padding:18px 22px 24px;border:0;border-radius:18px;background:var(--ng-white);color:var(--ng-ink);box-shadow:0 30px 70px -20px rgba(20,25,30,.45);overflow-y:auto;text-align:center}
+.book-detail::backdrop{background:rgba(20,25,30,.42)}
+.book-detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font:700 10px var(--ng-grotesk);letter-spacing:.2em;color:var(--ng-muted);text-align:left}
+.book-detail-top button{width:44px;height:44px;margin:-8px -10px -8px 0;border:0;border-radius:50%;background:transparent;color:var(--ng-ink);font:400 26px/1 var(--ng-sans);cursor:pointer}
+.book-detail-top button:hover{background:var(--ng-paper)}
+.book-detail-seal{width:168px;height:168px;margin:14px auto 16px;color:var(--family-deep,var(--ng-navy))}
+.book-detail-seal.is-missing{color:var(--ng-muted)}
+.book-detail-seal .stamp-art{width:104px;height:60px}
+.book-detail-seal .book-seal-name{max-width:130px;font-size:17px}
+.book-detail h2{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;font:800 26px/1.25 var(--ng-sans);letter-spacing:.04em}
+.book-detail h2 .flag{width:28px;height:auto;border-radius:3px;box-shadow:0 0 0 1px var(--ng-line)}
+.book-detail-area{margin:6px 0 14px;font:500 13px/1.5 var(--ng-sans);color:var(--ng-ink-soft)}
+.book-detail-visits{display:flex;flex-direction:column;gap:6px;margin:0 0 18px;padding:0;list-style:none;text-align:left}
+.book-detail-visits li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;background:var(--ng-paper);font:500 13px/1.4 var(--ng-sans);color:var(--ng-ink-soft)}
+.book-detail-visits time{font:700 14px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-ink)}
+.book-detail-visits li.is-empty{justify-content:center;color:var(--ng-muted)}
+.book-detail-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--ng-ink);color:var(--ng-white);font:700 15px var(--ng-sans);cursor:pointer}
+.book-detail-go:hover{background:var(--ng-red)}
+
+@media(max-width:1100px){
+  .book-shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- phones: bottom tab bar, bottom-sheet stamp page ---------- */
+@media(max-width:700px){
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .view-tabs{position:fixed;left:0;right:0;bottom:0;z-index:70;gap:0;padding:6px 10px calc(6px + env(safe-area-inset-bottom));border:0;border-top:1px solid var(--ng-line);border-radius:0;background:rgba(255,255,255,.97);backdrop-filter:saturate(1.4) blur(8px)}
+  .view-tab{flex:1;flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:0;border-radius:12px;font-size:11.5px}
+  .view-tab svg{width:22px;height:22px}
+  .view-tab[aria-current="page"]{background:var(--ng-paper);color:var(--ng-ink)}
+  .view-tab[aria-current="page"] svg{stroke:var(--ng-red)}
+  .view-tab-count{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;padding:1px 5px;font-size:9.5px}
+  .map-open{bottom:calc(84px + env(safe-area-inset-bottom))}
+
+  .book{padding:18px 0 28px}
+  .book-head{margin-bottom:16px}
+  .book-shelf{display:flex;gap:8px;margin:0 -16px 14px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+  .book-shelf::-webkit-scrollbar{display:none}
+  .book-shelf-item{flex:0 0 138px;min-height:70px;scroll-snap-align:start}
+  .book-sort{flex:1}
+  .book-sort button{flex:1;min-height:40px;padding:0 6px}
+  .book-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 4px}
+  .book-seal{width:86px;height:86px}
+  .book-seal .stamp-art{width:54px;height:31px}
+  .book-seal-name{max-width:66px;font-size:11px}
+  .book-chapter-head{font-size:18px}
+
+  .book-detail{width:100%;max-width:none;max-height:88svh;margin:auto 0 0;padding:14px 20px calc(22px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+}
+@media(max-width:360px){
+  .book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .book-seal{width:80px;height:80px}
+}
+@media(prefers-reduced-motion:reduce){
+  .book-shelf-item,.view-tab,.book-stamp{transition:none}
+}

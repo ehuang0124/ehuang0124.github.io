@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="/personal/travel/brand.css">
   <link rel="stylesheet" href="./immersive.css">
   <link rel="stylesheet" href="./mobile.css">
+  <link rel="stylesheet" href="./book.css">
   <script src="./vendor/supabase.js" defer></script>
   <script src="./config.js" defer></script>
   <script src="./account.js" defer></script>
@@ -30,6 +31,7 @@
   <script src="./jp-admin.js" defer></script>
   <script src="./stamp-art.js" defer></script>
   <script src="./app.js" defer></script>
+  <script src="./book.js" defer></script>
 </head>
 <body class="ng-body" data-atlas-theme="countries">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -54,6 +56,10 @@
   <div class="shell">
     <header class="site-header">
       <a class="brand" href="./"><span class="ng-brand-mark" aria-hidden="true">旅</span><span class="brand-txt"><b>世界蓋章地圖</b><span>Eva Huang · Travel Atlas</span></span></a>
+      <nav class="view-tabs" id="view-tabs" aria-label="旅行護照">
+        <a class="view-tab" href="./" data-view="map" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg><span>旅行地圖</span></a>
+        <a class="view-tab" href="./?view=book" data-view="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5v-15ZM5 19.5A1.5 1.5 0 0 0 6.5 21H19M12 7.2a3.3 3.3 0 1 1 0 6.6 3.3 3.3 0 0 1 0-6.6Z"/></svg><span>集章冊</span><b class="view-tab-count" id="view-tab-count" hidden></b></a>
+      </nav>
       <div class="site-actions">
         <div class="account-chip" id="account-chip">
           <button type="button" id="sign-in" class="account-signin">登入</button>
@@ -61,7 +67,7 @@
         </div>
       </div>
     </header>
-    <nav class="atlas-collections" aria-label="旅行收藏主題">
+    <nav class="atlas-collections" aria-label="旅行收藏主題" data-view-panel="map">
       <button type="button" class="carousel-nav carousel-prev" id="carousel-prev" aria-label="向左捲動收藏" hidden><span aria-hidden="true">‹</span></button>
       <div class="atlas-collections-in" id="atlas-collections-in">
         <div class="collections-pills" id="collections-pills" role="tablist" aria-label="旅行收藏">
@@ -77,6 +83,7 @@
     </nav>
 
     <main id="main">
+      <div id="map-view" data-view-panel="map">
       <section class="intro" aria-labelledby="page-title">
         <div class="intro-copy">
           <p class="eyebrow">STAMP ATLAS ・ 世界蓋章地圖</p>
@@ -149,6 +156,26 @@
           </section>
         </div>
       </section>
+      </div>
+
+      <section id="book-view" class="book" data-view-panel="book" aria-labelledby="book-title" hidden>
+        <header class="book-head">
+          <p class="book-eyebrow">STAMP BOOK ・ 旅行集章冊</p>
+          <h1 id="book-title" tabindex="-1">旅行集章冊</h1>
+          <p class="book-totals" id="book-totals"></p>
+        </header>
+        <div class="book-gate" id="book-gate" hidden><p>登入後，你蓋過的每一枚章都會收進這本集章冊。</p><button type="button" id="book-signin" class="book-signin">登入</button></div>
+        <div class="book-shelf" id="book-shelf" role="group" aria-label="選擇收藏主題"></div>
+        <div class="book-tools">
+          <div class="book-sort" id="book-sort" role="group" aria-label="排列方式">
+            <button type="button" data-sort="place" aria-pressed="true">依地區</button>
+            <button type="button" data-sort="time" aria-pressed="false">依日期</button>
+            <button type="button" data-sort="theme" aria-pressed="false">依主題</button>
+          </div>
+          <button type="button" id="book-missing" class="book-missing" aria-pressed="false"><span class="book-missing-box" aria-hidden="true"></span>顯示未收藏</button>
+        </div>
+        <div id="book-pages" class="book-pages"></div>
+        <p id="book-empty" class="book-empty" hidden></p>
 
       <section class="friends" id="friends-section" aria-labelledby="friends-title">
         <div class="friends-head"><div><h2 id="friends-title">一起走過<span class="dot">.</span></h2></div><div class="friends-tabs" id="friends-tabs" role="tablist" aria-label="選擇旅人"></div></div>
@@ -162,11 +189,12 @@
 
       <section class="backup" aria-labelledby="backup-title"><div class="backup-copy"><h2 id="backup-title">旅行紀錄備份</h2></div><div class="backup-actions"><button type="button" id="export-stamps">↓ 匯出戳章</button><label for="import-stamps" class="import-label">↑ 匯入備份</label><input id="import-stamps" class="sr-only" type="file" accept=".json,application/json" aria-label="選擇戳章備份 JSON 檔案"></div></section>
       <p id="backup-feedback" class="backup-feedback" role="status" aria-live="polite"></p>
+      </section>
     </main>
     <footer class="footer"><span>© 2026 EVA HUANG</span><a href="./specimen.html">戳章圖稿索引 ↗</a></footer>
   </div>
 
-  <button type="button" class="map-open" id="map-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>打開全部地圖</button>
+  <button type="button" class="map-open" id="map-open" data-view-panel="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>打開全部地圖</button>
   <dialog id="map-pop" class="map-pop" aria-labelledby="map-pop-title">
     <div class="map-pop-head"><span class="map-pop-dot" aria-hidden="true"></span><h2 id="map-pop-title">世界國家</h2><span class="map-pop-count"><b id="map-pop-visited">0</b> / <span id="map-pop-total">0</span></span><button type="button" class="map-pop-close" id="map-pop-close" aria-label="關閉地圖">×</button></div>
     <div class="map-pop-map" id="map-pop-map"></div>
@@ -175,6 +203,14 @@
     <dialog id="mobile-stamp-dialog" class="mobile-stamp-dialog" aria-labelledby="place-name" data-sheet="peek"></dialog>
   </dialog>
 
+  <dialog id="book-detail" class="book-detail" aria-labelledby="book-detail-name">
+    <div class="book-detail-top"><span id="book-detail-collection"></span><button type="button" id="book-detail-close" aria-label="關閉印章">×</button></div>
+    <div class="book-detail-seal" id="book-detail-seal"></div>
+    <h2 id="book-detail-name"></h2>
+    <p class="book-detail-area" id="book-detail-area"></p>
+    <ul class="book-detail-visits" id="book-detail-visits"></ul>
+    <button type="button" class="book-detail-go" id="book-detail-go">在地圖上查看 <span aria-hidden="true">↗</span></button>
+  </dialog>
   <dialog id="collection-menu" class="collection-menu" aria-labelledby="collection-menu-title">
     <div class="collection-menu-inner">
       <div class="collection-menu-top"><span>TRAVEL ATLAS / COLLECTIONS</span><button type="button" id="collection-menu-close" aria-label="關閉主題選單">×</button></div>
