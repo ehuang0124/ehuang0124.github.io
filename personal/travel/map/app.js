@@ -567,7 +567,7 @@
     $('#place-en').textContent = place.en === place.zh ? '' : place.en.toUpperCase();
     $('#place-location').textContent = areaLabel(place);
     paint($('.place-heading'), place);
-    paint(mobileStampDialog, place);
+    paint(mobileStamp, place);
     const legacyNote = $('#legacy-note');
     legacyNote.hidden = place.category !== 'okinawa' || !legacyOkinawaVisits().includes(place.id);
     legacyNote.textContent = legacyNote.hidden ? '' : '舊版沖繩清單曾標記或預設為去過（未記錄月份）。請確認後選擇實際到訪月份，再蓋章保存。';
@@ -1122,15 +1122,15 @@
   }
   // Phones get an index-first layout. The region index is the home screen; a
   // region pops the real map, region chips and destination list out in a
-  // full-screen dialog, and the real detail panel rides in a bottom sheet inside
-  // it, so stamping, account prompts, history and companions keep one source.
+  // full-screen dialog, and a chosen place swaps the list for the real detail
+  // panel in that same dialog (no second sheet on top), so stamping, account
+  // prompts, history and companions keep one source.
   // Desktop keeps the side-by-side board and never runs any of this.
   // Phones only: every iPad, portrait included, gets the side-by-side board.
   const mobileLayout = matchMedia('(max-width: 700px)');
   const mapPop = $('#map-pop');
-  const mobileStampDialog = $('#mobile-stamp-dialog');
+  const mobileStamp = $('#mobile-stamp');
   const stampPanel = $('.stamp-panel');
-  const sheetToggle = $('#sheet-toggle');
   const travellers = {
     map: [$('.map-column')],
     tools: [$('#region-controls'), $('#visited-filter')],
@@ -1190,73 +1190,44 @@
     mapPop.close();
   }
   mapPop.addEventListener('close', restoreBoard);
-  // Escape (or a phone's back gesture) closes the sheet first, then the map.
+  // Escape (or a phone's back gesture) goes back to the list first, then closes the map.
   mapPop.addEventListener('cancel', event => {
-    if (!mobileStampDialog.open) return;
+    if (!stampOpen()) return;
     event.preventDefault();
     closeStampSheet();
   });
   mapPop.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !mobileStampDialog.open) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || !stampOpen()) return;
     event.preventDefault();
     closeStampSheet();
-    $('#map-pop-close').focus({preventScroll:true});
   });
   $('#map-pop-close').addEventListener('click', closeMapPop);
-  function setSheet(state) {
-    mobileStampDialog.dataset.sheet = state;
-    sheetToggle.setAttribute('aria-expanded', String(state === 'full'));
-    sheetToggle.setAttribute('aria-label', state === 'full' ? '收合蓋章台' : '展開蓋章台');
-  }
-  function openMobileStamp(state = 'peek') {
+  function stampOpen() { return !mobileStamp.hidden; }
+  function openMobileStamp() {
     if (!mobileLayout.matches) return;
     openMapPop();
-    if (stampPanel.parentNode !== mobileStampDialog) mobileStampDialog.append(stampPanel);
-    if (!mobileStampDialog.open) {
-      setSheet(state);
-      mobileStampDialog.show();
+    if (stampPanel.parentNode !== mobileStamp) mobileStamp.append(stampPanel);
+    // Each place starts at its name and the stamp button, stepping included.
+    mobileStamp.scrollTop = 0;
+    if (!stampOpen()) {
+      mobileStamp.hidden = false;
       mapPop.classList.add('sheet-open');
       $('#mobile-stamp-close').focus({preventScroll:true});
     }
   }
-  function restoreSheet() {
+  // Back to the list: the panel goes home and the chosen row comes into view.
+  function closeStampSheet() {
+    if (!stampOpen()) return;
+    const hadFocus = mobileStamp.contains(document.activeElement);
+    closeDatePicker();
+    mobileStamp.hidden = true;
     sendHome(stampPanel);
     mapPop.classList.remove('sheet-open');
     hidePin();
-  }
-  function closeStampSheet() {
-    if (!mobileStampDialog.open) return;
-    restoreSheet();
-    mobileStampDialog.close();
+    revealListRow();
+    if (hadFocus) (list.querySelector('[aria-current="true"]') || $('#map-pop-close')).focus({preventScroll:true});
   }
   $('#mobile-stamp-close').addEventListener('click', closeStampSheet);
-  mobileStampDialog.addEventListener('close', restoreSheet);
-  // Tap the handle or the place name to pull the sheet up or down; a short drag
-  // on the handle does the same, and dragging the peek down closes it.
-  let sheetDrag = null;
-  sheetToggle.addEventListener('pointerdown', event => {
-    sheetDrag = { id:event.pointerId, y:event.clientY, moved:false };
-    sheetToggle.setPointerCapture(event.pointerId);
-  });
-  sheetToggle.addEventListener('pointerup', event => {
-    if (!sheetDrag || sheetDrag.id !== event.pointerId) return;
-    const dy = event.clientY - sheetDrag.y;
-    sheetDrag.moved = Math.abs(dy) > 24;
-    if (dy < -24) setSheet('full');
-    else if (dy > 24) { if (mobileStampDialog.dataset.sheet === 'full') setSheet('peek'); else closeStampSheet(); }
-  });
-  sheetToggle.addEventListener('pointercancel', () => { sheetDrag = null; });
-  sheetToggle.addEventListener('click', () => {
-    if (sheetDrag?.moved) { sheetDrag = null; return; }
-    sheetDrag = null;
-    setSheet(mobileStampDialog.dataset.sheet === 'full' ? 'peek' : 'full');
-  });
-  stampPanel.addEventListener('click', event => {
-    if (!mobileStampDialog.open) return;
-    if (event.target.closest('.place-heading')) setSheet(mobileStampDialog.dataset.sheet === 'full' ? 'peek' : 'full');
-    // The month grid needs the room, so choosing a month pulls the sheet up first.
-    else if (event.target.closest('#date-picker-toggle')) setSheet('full');
-  }, true);
   // On a phone there is no hover, so a tapped place keeps its name pinned over
   // the map until the sheet closes or another place is chosen.
   function pinPlace(place) {
@@ -1444,15 +1415,14 @@
     const bar = $('.stamp-panel-top');
     let start = null;
     bar.addEventListener('pointerdown', event => {
-      if (!mobileStampDialog.open || event.target.closest('button')) return;
+      if (!stampOpen() || event.target.closest('button')) return;
       start = { id:event.pointerId, x:event.clientX, y:event.clientY };
     });
     bar.addEventListener('pointerup', event => {
       if (!start || start.id !== event.pointerId) return;
       const dx = event.clientX - start.x, dy = event.clientY - start.y;
       start = null;
-      if (dy > 60 && Math.abs(dy) > Math.abs(dx)) closeStampSheet();
-      else if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepPlace(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepPlace(dx < 0 ? 1 : -1);
     });
     bar.addEventListener('pointercancel', () => { start = null; });
   })();
@@ -1786,7 +1756,6 @@
   document.addEventListener('keyup', event => {
     if (event.key === 'Tab' && !datePicker.contains(document.activeElement)) closeDatePicker();
   });
-  mobileStampDialog.addEventListener('close', () => closeDatePicker());
   datePicker.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !datePickerPanel.hidden) { event.preventDefault(); event.stopPropagation(); closeDatePicker(true); }
   });

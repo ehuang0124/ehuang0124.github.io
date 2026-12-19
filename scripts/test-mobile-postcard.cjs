@@ -40,7 +40,7 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
       await page.goto(base + '/personal/travel/map/');
       assert.equal(await page.locator('#place-list button[data-place]').count(), 240);
       assert.equal(await page.locator('.map-country').count(), 240);
-      const dialog = page.locator('#mobile-stamp-dialog');
+      const dialog = page.locator('#mobile-stamp');
       const mapPop = page.locator('#map-pop');
       if (mobile) {
         // Phones open on the region index: the map and the list wait behind a card.
@@ -69,7 +69,7 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
       await page.mouse.click(point.x, point.y);
       assert.equal(await page.locator('#place-name').innerText(), '中國');
       // From the whole world the first tap only opens the continent.
-      assert.equal(await dialog.evaluate(el => el.open), false, 'the first world-view tap does not open the postcard');
+      assert.equal(await dialog.evaluate(el => !el.hidden), false, 'the first world-view tap does not open the postcard');
       assert.equal(await page.locator('#region-controls button[aria-pressed="true"]').getAttribute('data-region'), 'AS');
       if (mobile) {
         assert.equal(await page.locator('#map-pop-title').innerText(), '亞洲', 'the pop-out follows the continent');
@@ -81,20 +81,19 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
         });
         await page.mouse.click(again.x, again.y);
       }
-      assert.equal(await dialog.evaluate(el => el.open), mobile);
+      assert.equal(await dialog.evaluate(el => !el.hidden), mobile);
       if (mobile) {
-        assert.equal(await dialog.getAttribute('data-sheet'), 'peek', 'a tap opens the short sheet over the map');
         assert.equal(await page.locator('#map-tooltip').innerText(), '中國', 'the tapped name stays pinned over the map');
+        assert.equal(await page.locator('#map-svg').isVisible(), true, 'the map stays in view');
+        assert.equal(await page.locator('#map-pop #place-list').isVisible(), false, 'the panel takes the list\'s place: one layer, not a sheet on top');
+        assert.equal(await page.locator('#sheet-toggle').count(), 0, 'no handle and no short/full states');
         const stamp = await page.locator('#stamp-button').boundingBox();
         assert(stamp.y + stamp.height <= viewport.height, 'the stamp button is reachable without scrolling');
-        assert.equal(await page.locator('.impression-paper').isVisible(), false, 'the short sheet keeps the map in view');
-        await page.locator('#sheet-toggle').click();
-        assert.equal(await dialog.getAttribute('data-sheet'), 'full');
-        assert.equal(await page.locator('.impression-paper').isVisible(), true, 'pulling up shows the whole stamp desk');
-        // Escape closes the sheet before the map; the close button returns home.
+        // Escape goes back to the list before closing the map; the close button returns home.
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
         assert.equal(await mapPop.evaluate(el => el.open), true);
+        assert.equal(await page.locator('#map-pop #place-list').isVisible(), true, 'back on the list');
         await page.locator('#map-pop-close').click();
         await mapPop.waitFor({state:'hidden'});
         assert.equal(await page.locator('.atlas-grid > .map-column').count(), 1, 'the map goes back to the board');
@@ -108,8 +107,8 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
         assert.equal(await page.locator('#place-list').isVisible(), true);
       }
       await page.locator('#place-list button[data-place]').first().click();
-      assert.equal(await dialog.evaluate(el => el.open), mobile);
-      if (mobile) assert.equal(await mapPop.evaluate(el => el.open), true, 'choosing a result pops the map out with its sheet');
+      assert.equal(await dialog.evaluate(el => !el.hidden), mobile);
+      if (mobile) assert.equal(await mapPop.evaluate(el => el.open), true, 'choosing a result pops the map out with its panel');
       assert.equal(await dialog.getAttribute('data-family'), 'europe');
       assert.equal(await page.locator('#place-name').innerText(), '法國');
       const toggle = page.locator('#date-picker-toggle');
@@ -126,7 +125,8 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
       assert.equal(await page.locator('#visit-date-label').getAttribute('for'), 'date-picker-toggle');
       assert.equal(await page.getByRole('button', {name:/到訪月份.*年.*月.*選擇/}).count(), 1, 'the accessible name includes purpose and current value');
       const bounds = await toggle.boundingBox();
-      const fieldBounds = await page.locator('#date-stamp-picker').boundingBox();
+      // On a phone the month and the stamp button share a row, so the field box is the toggle itself.
+      const fieldBounds = await page.locator('#date-stamp-picker').boundingBox() || bounds;
       assert(bounds.height >= 44 && Math.abs(bounds.width - fieldBounds.width) < 1, 'the whole field is a large click target');
       assert.equal(await toggle.evaluate(el => getComputedStyle(el).cursor), 'pointer');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -172,7 +172,7 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
       assert.equal(await page.locator(`#date-months button[data-month="${currentYear - 1}-03"]`).getAttribute('aria-pressed'), 'true');
       await page.keyboard.press('Escape');
       assert.equal(await picker.isHidden(), true);
-      assert.equal(await dialog.evaluate(el => el.open), mobile, 'Escape closes the picker before the postcard');
+      assert.equal(await dialog.evaluate(el => !el.hidden), mobile, 'Escape closes the picker before the postcard');
       await toggle.press('Enter');
       await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');

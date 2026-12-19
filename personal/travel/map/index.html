@@ -116,7 +116,7 @@
             </div>
 
             <aside class="stamp-panel" aria-label="目的地與蓋章台">
-              <div class="stamp-panel-top"><button type="button" class="sheet-toggle" id="sheet-toggle" aria-expanded="false" aria-label="展開蓋章台"></button><span class="stamp-panel-label">目的地 / DESTINATION</span><span class="sheet-steps"><button type="button" id="sheet-prev" class="sheet-step" aria-label="上一個地點">‹</button><span id="sheet-position" class="sheet-position" aria-live="polite"></span><button type="button" id="sheet-next" class="sheet-step" aria-label="下一個地點">›</button></span><button type="button" class="mobile-stamp-close" id="mobile-stamp-close" aria-label="關閉蓋章視窗">×</button></div>
+              <div class="stamp-panel-top"><button type="button" class="mobile-stamp-close" id="mobile-stamp-close" aria-label="回到地點清單"><span aria-hidden="true">←</span>清單</button><span class="stamp-panel-label">目的地 / DESTINATION</span><span class="sheet-steps"><button type="button" id="sheet-prev" class="sheet-step" aria-label="上一個地點">‹</button><span id="sheet-position" class="sheet-position" aria-live="polite"></span><button type="button" id="sheet-next" class="sheet-step" aria-label="下一個地點">›</button></span></div>
               <div class="stamp-panel-inner">
                 <div class="place-heading"><h2 class="place-name-line"><span id="place-flag" class="place-flag" aria-hidden="true"></span><span id="place-name">日本</span><span id="place-code" hidden></span></h2><p id="place-en">JAPAN</p><p id="place-location">亞洲 · 國家與地區</p><p id="legacy-note" class="legacy-note" hidden></p></div>
                 <div class="impression-paper" aria-label="紀念戳章預覽"><div class="stamp-face pending" id="stamp-face" aria-hidden="true"><svg class="stamp-art" id="stamp-art" viewBox="0 0 100 58" aria-hidden="true"></svg><svg class="stamp-tool-icon stamp-preview-icon" aria-hidden="true"><use href="#icon-rubber-stamp"/></svg><span class="stamp-owner-seal" id="stamp-owner-seal" hidden><b id="stamp-owner-initial"></b><small>TRIP</small></span><strong id="stamp-face-name">日本</strong><span class="stamp-rule"></span><time id="stamp-face-date">────.──</time></div><div class="plate-caption"><span id="plate-motif" class="plate-motif">日本 · 富士山</span><span class="plate-scale" role="img" aria-label="單色墨色四階"><i></i><i></i><i></i><i></i></span><span id="plate-kind" class="plate-kind">風景</span></div></div>
@@ -198,7 +198,7 @@
     <div class="map-pop-map" id="map-pop-map"></div>
     <div class="map-pop-tools" id="map-pop-tools"><label class="region-select" for="region-select"><span class="sr-only">地區</span><select id="region-select"></select></label></div>
     <div class="map-pop-list" id="map-pop-list"></div>
-    <dialog id="mobile-stamp-dialog" class="mobile-stamp-dialog" aria-labelledby="place-name" data-sheet="peek"></dialog>
+    <div id="mobile-stamp" class="mobile-stamp" role="region" aria-labelledby="place-name" hidden></div>
   </dialog>
 
   <dialog id="book-detail" class="book-detail" aria-labelledby="book-detail-name">
