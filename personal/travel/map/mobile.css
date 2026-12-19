@@ -11,22 +11,15 @@
 @keyframes ink-flash{0%{filter:brightness(1.6) drop-shadow(0 0 0 transparent)}35%{filter:brightness(.82) drop-shadow(0 0 6px color-mix(in srgb,var(--family-tint,#c9202f) 70%,transparent))}100%{filter:none}}
 
 /* Phones: index first, map on demand. The 地點索引 block is the home screen
-   (search, region cards, recent stamps); choosing a region pops the real map,
+   (search and region cards); choosing a region pops the real map,
    region chips and destination list out in #map-pop, and a chosen place swaps
    the list for the real detail panel (#mobile-stamp) in that same view. Desktop keeps the
    side-by-side board, so everything here is phone-only. */
-.region-index,.recent-stamps,.map-open,.map-pop,.mobile-stamp-close{display:none}
+.region-index,.map-open,.map-pop,.mobile-stamp-close{display:none}
 @media(max-width:700px){
   /* ---- home ---- */
   .atlas-board{border:0;background:transparent;overflow:visible}
   .atlas-grid{display:none}
-  /* latest stamps: at most two rows of four, the rest is in the stamp book */
-  .recent-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
-  .recent-stamps[hidden]{display:none}
-  .recent-stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:72px;padding:6px 4px;border:1.5px dashed color-mix(in srgb,var(--family-deep,var(--ng-navy)) 45%,var(--ng-white));border-radius:8px;background:var(--ng-white);color:var(--ng-ink);font:700 11px/1.2 var(--ng-sans);text-align:center}
-  .recent-stamp .flag{width:22px;height:auto;border-radius:2px}
-  .recent-stamp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .recent-stamp time{font:700 9px var(--ng-grotesk);color:var(--ng-muted);letter-spacing:.04em}
 
   .directory{border:0;padding:0!important;background:transparent}
   .directory-head{gap:10px}
@@ -103,7 +96,6 @@
   .mobile-stamp :is(.stamp-signatures,.stamp-history,.delete-city){order:3}
   .mobile-stamp .place-heading h2{font-size:24px;line-height:1.2}
   .mobile-stamp .place-heading #place-en{margin-top:2px}
-  .mobile-stamp .place-heading #place-location{margin-top:3px}
   .mobile-stamp .impression-paper{min-height:200px;margin:16px 0 0}
   .mobile-stamp .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"label label" "date stamp" "panel panel" "msg msg" "who who";gap:0 8px;align-items:stretch;margin:12px 0 0}
   .mobile-stamp #visit-date-label{grid-area:label;margin:10px 0 8px}
@@ -111,7 +103,6 @@
   /* before a stamp the button takes the whole row; after it, the month does */
   .mobile-stamp .stamp-panel:not(.is-stamped):not(.needs-month) .stamp-button{grid-column:1/-1}
   .mobile-stamp .stamp-panel.is-stamped .stamp-fields{grid-template-areas:"msg msg" "label label" "date date" "panel panel" "who who"}
-  .mobile-stamp .stamp-panel.is-stamped .stamp-feedback{margin:0;font-weight:700;color:var(--family-deep,var(--ng-navy))}
   .mobile-stamp .date-stamp-picker{display:contents}
   .mobile-stamp .date-picker-toggle{grid-area:date;height:100%;min-height:52px;gap:6px;padding-inline:10px;border-radius:12px}
   .mobile-stamp .date-picker-action{display:none}
@@ -124,7 +115,7 @@
   .mobile-stamp .stamp-feedback{grid-area:msg;margin:6px 0 0}
   .mobile-stamp .companion-block{grid-area:who;margin:10px 0 0}
   .mobile-stamp .companion-block:has(#companion-manage[hidden]){display:none}
-  .mobile-stamp .companion-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mobile-stamp .companion-head{display:flex;align-items:center;gap:8px}
   .mobile-stamp .companion-manage{width:auto;min-height:40px;padding:5px 10px;font-size:11px}
   .mobile-stamp .stamp-history{margin-top:12px}
 
