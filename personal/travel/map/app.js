@@ -23,6 +23,11 @@
   const ADOPTED_KEY = userId => `eva.travel.atlas.adopted.${userId}`;
   let friendSelection = null;
   let companionDraft = new Map();
+  // Stamp first, details after: the record this panel just stamped, whose month
+  // and companions can still be set. Cleared when another place is chosen.
+  let justStamped = null;
+  // A place whose default month was taken (or invalid) shows the month first.
+  let needsMonth = null;
   const CATEGORY_ORDER = ['countries', 'cities', 'na', 'jp', 'okinawa'];
   const REGION_NAMES = { AS:'亞洲', EU:'歐洲', AF:'非洲', NA:'北美洲', SA:'南美洲', OC:'大洋洲', AN:'南極周邊' };
   const CONTINENTS = [{ id:'all', label:'全部' }, ...Object.entries(REGION_NAMES).map(([id, label]) => ({ id, label }))];
@@ -632,10 +637,16 @@
     renderCompanionControls(place);
     applyPermission();
     $('#delete-city').hidden = !place.custom || !editable() || (cloudMode() && !isMineCustom(place));
+    const stampedNow = justStamped?.key === place.key && ownVisits(place).includes(justStamped.month);
+    if (!stampedNow) justStamped = null;
+    else if (dateInput.value !== justStamped.month) { dateInput.value = justStamped.month; renderDateValue(); }
+    $('.stamp-panel').classList.toggle('is-stamped', stampedNow);
+    if (stampedNow || needsMonth !== place.key) needsMonth = null;
+    $('.stamp-panel').classList.toggle('needs-month', needsMonth === place.key);
     if (currentMessage?.key === place.key) showMessage(currentMessage.message, currentMessage.type);
     else {
       currentMessage = null;
-      showMessage(stamps.length ? '選擇另一個月份記錄到訪。' : '選月份後蓋章。');
+      showMessage('');
     }
   }
   function isMineCustom(place) {
@@ -1217,6 +1228,8 @@
   function closeStampSheet() {
     if (!stampOpen()) return;
     const hadFocus = mobileStamp.contains(document.activeElement);
+    justStamped = null;
+    needsMonth = null;
     closeDatePicker();
     mobileStamp.hidden = true;
     sendHome(stampPanel);
@@ -1710,9 +1723,11 @@
   dateMonths.addEventListener('click', event => {
     const button = event.target.closest('button[data-month]');
     if (!button || button.disabled) return;
+    closeDatePicker(true);
+    // After stamping, the picker sets the month of that stamp instead.
+    if (justStamped && justStamped.key === selectedPlace()?.key) { moveStamp(button.dataset.month); return; }
     dateInput.value = button.dataset.month;
     dateInput.dispatchEvent(new Event('change', {bubbles:true}));
-    closeDatePicker(true);
   });
   document.addEventListener('click', event => { if (!datePicker.contains(event.target)) closeDatePicker(); });
   // Close after keyboard navigation, not during pointer-induced blur: shrinking
@@ -1754,17 +1769,19 @@
   let syncNotice = null;
   $('#stamp-button').addEventListener('click', () => {
     const date = dateInput.value;
-    if (!renderDateValue()) {showMessage('請選擇有效月份（不能晚於本月）。','error');datePickerToggle.focus();return;}
+    if (!renderDateValue()) {needsMonth = selectedPlace().key;renderDetail();showMessage('請選擇有效月份（不能晚於本月）。','error');datePickerToggle.focus();return;}
     if (!editable()) {openAccountDialog('登入後才能蓋章。');return;}
     if (stamping) return;
     const place = selectedPlace();
     const stamps = ownVisits(place);
-    if (stamps.includes(date)) {showMessage('這個月已蓋過章。','error');return;}
+    if (stamps.includes(date)) {needsMonth = place.key;renderDetail();showMessage('這個月已蓋過章，換個月份再蓋。','error');datePickerToggle.focus();return;}
+    justStamped = { key:place.key, month:date };
+    needsMonth = null;
     const companions = activeCompanionIds();
     if (!cloudMode()) {
       data.visits[place.key] = [...stamps,date].sort();
       const saved = saveState();
-      refreshAfterStamp(saved ? `已記錄 ${printedDate(date)}。` : '無法儲存；請匯出備份。','success');
+      refreshAfterStamp(saved ? `已蓋章 · ${printedDate(date)}` : '無法儲存；請匯出備份。','success');
       stampSucceeded();
       return;
     }
@@ -1778,10 +1795,41 @@
     optimisticRows.set(`${pending.userId}|${pending.placeKey}|${pending.month}`, pending);
     companionDraft.clear();
     syncNotice = { key:place.key, month:date };
-    refreshAfterStamp(companions.length ? `已記錄 ${printedDate(date)}，與 ${companionNames(companions).join('、')} 同行；正在同步。` : `已記錄 ${printedDate(date)}；正在同步。`,'success');
+    refreshAfterStamp(companions.length ? `已蓋章 · ${printedDate(date)}，與 ${companionNames(companions).join('、')} 同行；正在同步。` : `已蓋章 · ${printedDate(date)}；正在同步。`,'success');
     stampSucceeded();
     Promise.resolve(account?.upsertStamp({ placeKey:place.key, month:date, companions })).then(release, release);
   });
+  // Re-date the stamp this panel just made: one record moves to the new month
+  // with its companions, so it never turns into two stamps.
+  function moveStamp(month) {
+    const place = selectedPlace();
+    const from = justStamped?.month;
+    if (!place || !from || month === from) return;
+    if (!validDate(month)) {showMessage('請選擇有效月份（不能晚於本月）。','error');return;}
+    if (!editable()) {openAccountDialog('登入後才能修改戳章。');return;}
+    if (ownVisits(place).includes(month)) {showMessage('這個月已蓋過章。','error');return;}
+    justStamped = { key:place.key, month };
+    dateInput.value = month;
+    renderDateValue();
+    if (!cloudMode()) {
+      data.visits[place.key] = [...ownVisits(place).filter(d => d !== from), month].sort();
+      const saved = saveState();
+      refreshAfterStamp(saved ? `已蓋章 · ${printedDate(month)}` : '無法儲存；請匯出備份。', 'success');
+      return;
+    }
+    const companions = companionsFor(place, from);
+    const id = myStampId(place, from);
+    const me = atlasAccount.user.id;
+    atlasAccount.rows = atlasAccount.rows.filter(row => !(row.userId === me && row.placeKey === place.key && row.month === from));
+    optimisticRows.delete(`${me}|${place.key}|${from}`);
+    const pending = { id:`pending-${Date.now()}`, userId:me, placeKey:place.key, month, companions, pending:true };
+    atlasAccount.rows.push(pending);
+    optimisticRows.set(`${me}|${place.key}|${month}`, pending);
+    syncNotice = { key:place.key, month };
+    refreshAfterStamp(`已蓋章 · ${printedDate(month)}；正在同步。`, 'success');
+    account?.deleteStamp({ id, placeKey:place.key, month:from });
+    account?.upsertStamp({ placeKey:place.key, month, companions });
+  }
   $('#history-list').addEventListener('click',event => {
     const retry = event.target.closest('button[data-retry]');
     if (retry) {

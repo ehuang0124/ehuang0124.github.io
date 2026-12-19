@@ -110,8 +110,13 @@
   .mobile-stamp .place-heading #place-en{margin-top:2px}
   .mobile-stamp .place-heading #place-location{margin-top:3px}
   .mobile-stamp .impression-paper{min-height:200px;margin:16px 0 0}
-  .mobile-stamp .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"date stamp" "panel panel" "msg msg" "who who";gap:0 8px;align-items:stretch;margin:12px 0 0}
-  .mobile-stamp #visit-date-label{display:none}
+  .mobile-stamp .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"label label" "date stamp" "panel panel" "msg msg" "who who";gap:0 8px;align-items:stretch;margin:12px 0 0}
+  .mobile-stamp #visit-date-label{grid-area:label;margin:10px 0 8px}
+  .mobile-stamp .stamp-panel:not(.is-stamped) #visit-date-label{display:none}
+  /* before a stamp the button takes the whole row; after it, the month does */
+  .mobile-stamp .stamp-panel:not(.is-stamped):not(.needs-month) .stamp-button{grid-column:1/-1}
+  .mobile-stamp .stamp-panel.is-stamped .stamp-fields{grid-template-areas:"msg msg" "label label" "date date" "panel panel" "who who"}
+  .mobile-stamp .stamp-panel.is-stamped .stamp-feedback{margin:0;font-weight:700;color:var(--family-deep,var(--ng-navy))}
   .mobile-stamp .date-stamp-picker{display:contents}
   .mobile-stamp .date-picker-toggle{grid-area:date;height:100%;min-height:52px;gap:6px;padding-inline:10px;border-radius:12px}
   .mobile-stamp .date-picker-action{display:none}
