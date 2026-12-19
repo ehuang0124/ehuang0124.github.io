@@ -26,8 +26,6 @@
   // Stamp first, details after: the record this panel just stamped, whose month
   // and companions can still be set. Cleared when another place is chosen.
   let justStamped = null;
-  // A place whose default month was taken (or invalid) shows the month first.
-  let needsMonth = null;
   const CATEGORY_ORDER = ['countries', 'cities', 'na', 'jp', 'okinawa'];
   const REGION_NAMES = { AS:'亞洲', EU:'歐洲', AF:'非洲', NA:'北美洲', SA:'南美洲', OC:'大洋洲', AN:'南極周邊' };
   const CONTINENTS = [{ id:'all', label:'全部' }, ...Object.entries(REGION_NAMES).map(([id, label]) => ({ id, label }))];
@@ -635,12 +633,7 @@
     renderCompanionControls(place);
     applyPermission();
     $('#delete-city').hidden = !place.custom || !editable() || (cloudMode() && !isMineCustom(place));
-    const stampedNow = justStamped?.key === place.key && ownVisits(place).includes(justStamped.month);
-    if (!stampedNow) justStamped = null;
-    else if (dateInput.value !== justStamped.month) { dateInput.value = justStamped.month; renderDateValue(); }
-    $('.stamp-panel').classList.toggle('is-stamped', stampedNow);
-    if (stampedNow || needsMonth !== place.key) needsMonth = null;
-    $('.stamp-panel').classList.toggle('needs-month', needsMonth === place.key);
+    if (justStamped && (justStamped.key !== place.key || !ownVisits(place).includes(justStamped.month))) justStamped = null;
     if (currentMessage?.key === place.key) showMessage(currentMessage.message, currentMessage.type);
     else {
       currentMessage = null;
@@ -1198,7 +1191,6 @@
     if (!stampOpen()) return;
     const hadFocus = mobileStamp.contains(document.activeElement);
     justStamped = null;
-    needsMonth = null;
     closeDatePicker();
     mobileStamp.hidden = true;
     sendHome(stampPanel);
@@ -1592,6 +1584,8 @@
   const datePicker = $('#date-stamp-picker');
   const datePickerToggle = $('#date-picker-toggle');
   const datePickerPanel = $('#date-picker-panel');
+  const dateDialog = $('#date-dialog');
+  let dateFlow = null;
   const dateValue = $('#visit-date-value');
   const dateYear = $('#date-year');
   const dateMonths = $('#date-months');
@@ -1610,6 +1604,11 @@
   }
   renderDateValue();
   function renderDatePicker() {
+    // Months this traveller already stamped here cannot be picked twice; the
+    // stamp being re-dated keeps its own month.
+    const place = selectedPlace();
+    const taken = new Set(place ? ownVisits(place) : []);
+    if (justStamped?.key === place?.key) taken.delete(justStamped.month);
     dateYear.value = pickerYear;
     $('#date-year-prev').disabled = pickerYear <= 1;
     $('#date-year-next').disabled = pickerYear >= currentYear;
@@ -1624,7 +1623,7 @@
         dateMonths.append(button);
       }
       button.dataset.month = value;
-      button.disabled = value > today;
+      button.disabled = value > today || taken.has(value);
       button.setAttribute('aria-label', `${MONTH_NAMES[month - 1]} ${pickerYear}`);
       button.setAttribute('aria-pressed', String(dateInput.value === value));
     }
@@ -1637,10 +1636,12 @@
       dateMonths.append(unknown);
     }
     unknown.dataset.month = String(pickerYear).padStart(4, '0');
+    unknown.disabled = taken.has(unknown.dataset.month);
     unknown.setAttribute('aria-label', `${pickerYear}, don't remember the month`);
     unknown.setAttribute('aria-pressed', String(dateInput.value === unknown.dataset.month));
   }
   function closeDatePicker(returnFocus = false) {
+    if (dateDialog.open) return;
     datePickerPanel.hidden = true;
     datePickerToggle.setAttribute('aria-expanded', 'false');
     if (returnFocus) datePickerToggle.focus({preventScroll:true});
@@ -1664,9 +1665,8 @@
   dateMonths.addEventListener('click', event => {
     const button = event.target.closest('button[data-month]');
     if (!button || button.disabled) return;
+    if (dateFlow) { chooseFlowMonth(button.dataset.month); return; }
     closeDatePicker(true);
-    // After stamping, the picker sets the month of that stamp instead.
-    if (justStamped && justStamped.key === selectedPlace()?.key) { moveStamp(button.dataset.month); return; }
     dateInput.value = button.dataset.month;
     dateInput.dispatchEvent(new Event('change', {bubbles:true}));
   });
@@ -1677,7 +1677,7 @@
     if (event.key === 'Tab' && !datePicker.contains(document.activeElement)) closeDatePicker();
   });
   datePicker.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !datePickerPanel.hidden) { event.preventDefault(); event.stopPropagation(); closeDatePicker(true); }
+    if (event.key === 'Escape' && !datePickerPanel.hidden && !dateDialog.open) { event.preventDefault(); event.stopPropagation(); closeDatePicker(true); }
   });
   dateInput.addEventListener('change',() => {
     const valid = renderDateValue();
@@ -1708,23 +1708,17 @@
   // check keeps a double tap from producing two stamps.
   let stamping = false;
   let syncNotice = null;
-  $('#stamp-button').addEventListener('click', () => {
-    const date = dateInput.value;
-    if (!renderDateValue()) {needsMonth = selectedPlace().key;renderDetail();showMessage('請選擇有效月份（不能晚於本月）。','error');datePickerToggle.focus();return;}
-    if (!editable()) {openAccountDialog('登入後才能蓋章。');return;}
-    if (stamping) return;
-    const place = selectedPlace();
+  function stampMonth(place, date) {
     const stamps = ownVisits(place);
-    if (stamps.includes(date)) {needsMonth = place.key;renderDetail();showMessage('這個月已蓋過章，換個月份再蓋。','error');datePickerToggle.focus();return;}
+    if (!validDate(date) || stamps.includes(date)) return false;
     justStamped = { key:place.key, month:date };
-    needsMonth = null;
     const companions = activeCompanionIds();
     if (!cloudMode()) {
       data.visits[place.key] = [...stamps,date].sort();
       const saved = saveState();
       refreshAfterStamp(saved ? `已蓋章 · ${printedDate(date)}` : '無法儲存；請匯出備份。','success');
       stampSucceeded();
-      return;
+      return true;
     }
     stamping = true;
     const button = $('#stamp-button');
@@ -1739,7 +1733,53 @@
     refreshAfterStamp(companions.length ? `已蓋章 · ${printedDate(date)}，與 ${companionNames(companions).join('、')} 同行；正在同步。` : `已蓋章 · ${printedDate(date)}；正在同步。`,'success');
     stampSucceeded();
     Promise.resolve(account?.upsertStamp({ placeKey:place.key, month:date, companions })).then(release, release);
+    return true;
+  }
+  // Stamp first, details after: the stamp lands at once in the carried-over
+  // month, then a pop-up asks for the month and, after it, the companions;
+  // either step can be skipped. If that month is already stamped here (or is
+  // not valid) the month comes first, and picking one makes the stamp.
+  $('#stamp-button').addEventListener('click', () => {
+    if (!editable()) {openAccountDialog('登入後才能蓋章。');return;}
+    if (stamping) return;
+    const place = selectedPlace();
+    if (stampMonth(place, dateInput.value)) openDateStep('move');
+    else { justStamped = null; openDateStep('pick'); }
   });
+  function openDateStep(mode) {
+    dateFlow = mode;
+    $('#date-skip').textContent = mode === 'pick' ? '取消' : '跳過';
+    pickerYear = validDate(dateInput.value) ? Number(dateInput.value.slice(0, 4)) : currentYear;
+    renderDatePicker();
+    datePickerPanel.hidden = false;
+    if (!dateDialog.open) dateDialog.showModal();
+    (dateMonths.querySelector('[aria-pressed="true"]:not(:disabled)') || dateMonths.querySelector('button:not(:disabled)'))?.focus();
+  }
+  function chooseFlowMonth(month) {
+    const place = selectedPlace();
+    if (dateFlow === 'move') moveStamp(month);
+    else {
+      dateInput.value = month;
+      dateInput.dispatchEvent(new Event('change', {bubbles:true}));
+      if (!stampMonth(place, month)) return;
+    }
+    nextAfterDate();
+  }
+  // Companions come second, and only when there is someone to tag.
+  function nextAfterDate() {
+    dateFlow = null;
+    dateDialog.close();
+    const others = cloudMode() && signedIn() && [...atlasAccount.profiles.values()].some(profile => profile.id !== atlasAccount.user?.id && profile.discoverable !== false);
+    if (justStamped && others) openCompanionDialog(true);
+  }
+  $('#date-skip').addEventListener('click', () => {
+    if (dateFlow === 'move') { nextAfterDate(); return; }
+    dateFlow = null;
+    dateDialog.close();
+  });
+  $('#date-dialog-close').addEventListener('click', () => dateDialog.close());
+  dateDialog.addEventListener('close', () => { dateFlow = null; datePickerPanel.hidden = true; });
+  dateDialog.addEventListener('click', event => { if (event.target === dateDialog) dateDialog.close(); });
   // Re-date the stamp this panel just made: one record moves to the new month
   // with its companions, so it never turns into two stamps.
   function moveStamp(month) {
@@ -2618,8 +2658,10 @@
     closeAccountMenu();
   });
   // Companion picker: any signed-in traveller can be tagged.
-  function openCompanionDialog() {
+  function openCompanionDialog(flow = false) {
     if (!signedIn()) { openAccountDialog('登入後才能標記旅伴。'); return; }
+    $('#companion-skip').hidden = !flow;
+    $('#companion-step').textContent = flow ? 'STEP 2 / 同行旅伴' : 'COMPANIONS / 同行旅伴';
     const container = $('#companion-options');
     container.replaceChildren();
     const place = selectedPlace();
@@ -2647,7 +2689,8 @@
     companionDialog.dataset.placeKey = place?.key || '';
     if (!companionDialog.open) companionDialog.showModal();
   }
-  $('#companion-manage').addEventListener('click', openCompanionDialog);
+  $('#companion-manage').addEventListener('click', () => openCompanionDialog());
+  $('#companion-skip').addEventListener('click', () => companionDialog.close());
   $('#companion-cancel').addEventListener('click', () => companionDialog.close());
   companionDialog.addEventListener('click', event => { if (event.target === companionDialog) companionDialog.close(); });
   $('#companion-form').addEventListener('submit', event => {
