@@ -21,10 +21,10 @@
   /* ---- home ---- */
   .atlas-board{border:0;background:transparent;overflow:visible}
   .atlas-grid{display:none}
-  .recent-stamps{display:flex;gap:8px;margin:0 0 14px;padding:2px 0 4px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-  .recent-stamps::-webkit-scrollbar{display:none}
+  /* latest stamps: at most two rows of four, the rest is in the stamp book */
+  .recent-stamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
   .recent-stamps[hidden]{display:none}
-  .recent-stamp{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;min-height:72px;padding:6px 4px;border:1.5px dashed color-mix(in srgb,var(--family-deep,var(--ng-navy)) 45%,var(--ng-white));border-radius:8px;background:var(--ng-white);color:var(--ng-ink);font:700 11px/1.2 var(--ng-sans);text-align:center}
+  .recent-stamp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:72px;padding:6px 4px;border:1.5px dashed color-mix(in srgb,var(--family-deep,var(--ng-navy)) 45%,var(--ng-white));border-radius:8px;background:var(--ng-white);color:var(--ng-ink);font:700 11px/1.2 var(--ng-sans);text-align:center}
   .recent-stamp .flag{width:22px;height:auto;border-radius:2px}
   .recent-stamp span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .recent-stamp time{font:700 9px var(--ng-grotesk);color:var(--ng-muted);letter-spacing:.04em}
@@ -78,11 +78,13 @@
   .map-pop #map-svg{touch-action:none}
   .map-pop .map-zoom{top:10px;right:10px}
   .map-pop .map-zoom button{width:36px;height:36px}
-  .map-pop-tools{display:flex;gap:6px;flex:none;padding:10px 12px 6px;overflow-x:auto;scrollbar-width:none}
-  .map-pop-tools::-webkit-scrollbar{display:none}
-  .map-pop .region-controls{flex-wrap:nowrap;margin:0;gap:6px}
-  .map-pop .region-controls button,.map-pop #visited-filter{flex:none;min-height:34px;padding:6px 12px;border-radius:999px;font-size:12px}
-  .map-pop #visited-filter{white-space:nowrap}
+  /* areas as one dropdown beside the stamped-only switch: no sideways chip strip */
+  .map-pop-tools{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px 6px}
+  .map-pop .region-controls{display:none}
+  .region-select{position:relative;flex:1;min-width:0}
+  .region-select:after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--ng-ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  .region-select select{width:100%;min-height:44px;padding:0 36px 0 14px;border:1px solid var(--ng-line-strong);border-radius:12px;background:var(--ng-white);color:var(--ng-ink);font:700 14px var(--ng-sans);text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
+  .map-pop #visited-filter{flex:none;min-height:44px;padding:0 14px;border-radius:12px;font-size:13px;white-space:nowrap}
   .map-pop-list{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 16px}
   .map-pop .directory-results{flex:none;padding:4px 0 8px}
   .map-pop .place-list{flex:1;min-height:0;max-height:none;grid-template-columns:1fr;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
@@ -135,9 +137,13 @@
   .board-heading{display:none}
 
   /* ---------- collections as photo cards with progress ---------- */
+  /* all five on screen: two columns, the fifth across the bottom */
   .atlas-collections-in{padding:8px 0 10px}
-  .collections-pills{gap:9px}
-  .collection-pill{position:relative;overflow:hidden;flex:0 0 152px!important;min-width:152px;max-width:none;min-height:76px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:4px;padding:9px 11px 12px!important;border-radius:12px;scroll-snap-align:center;
+  .collections-overview{display:none}
+  .collections-pills{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .collection-pill,.collection-pill:nth-child(n+4){grid-column:auto}
+  .collection-pill:last-child:nth-child(odd){grid-column:1/-1}
+  .collection-pill{position:relative;overflow:hidden;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;padding:8px 11px 11px!important;border-radius:12px;
     background:linear-gradient(160deg,rgba(255,255,255,.93),rgba(255,255,255,.7) 70%),var(--pill-image) center/cover no-repeat;color:var(--ng-ink)}
   .collection-pill[data-category="countries"]{--pill-image:url('./images/world.jpg');--pill-accent:var(--ng-atlas-world)}
   .collection-pill[data-category="cities"]{--pill-image:url('./images/cities.jpg');--pill-accent:var(--ng-atlas-cities)}
@@ -146,6 +152,8 @@
   .collection-pill[data-category="okinawa"]{--pill-image:url('./images/okinawa.jpg');--pill-accent:#3b8e89}
   .collection-pill:after{content:"";position:absolute;left:0;bottom:0;height:4px;width:var(--progress,0%);background:var(--pill-accent,var(--ng-red));transition:width .4s}
   .collection-pill:before{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.08)}
+  .collection-pill .pill-num{display:none}
+  .collection-pill .pill-name{width:100%;flex:none}
   .collection-pill .pill-name strong{font-size:13px}
   .collection-pill .pill-count{font-size:10px;padding:0;border:0;background:none;color:var(--ng-ink-soft)}
   .collection-pill.is-active{background:linear-gradient(160deg,color-mix(in srgb,var(--pill-accent) 92%,transparent),color-mix(in srgb,var(--pill-accent) 70%,transparent) 75%),var(--pill-image) center/cover no-repeat;border-color:var(--pill-accent);color:var(--ng-white)}
@@ -153,13 +161,11 @@
   .collection-pill.is-active .pill-count{color:var(--ng-white);background:none}
   .collection-pill:hover{transform:none}
 
-  /* ---------- below the fold: shared trips as a swipeable row ---------- */
-  .friends-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
-  .friends-tabs::-webkit-scrollbar{display:none}
-  .friends-tabs button{flex:none}
-  .friends-list{display:flex;gap:8px;max-height:none;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:4px}
-  .friends-list::-webkit-scrollbar{display:none}
-  .friends-list li{flex:0 0 auto;max-width:220px;scroll-snap-align:start;padding:10px 12px;border:1px solid var(--ng-line);border-bottom:1px solid var(--ng-line);border-radius:10px;background:var(--ng-paper)}
+  /* ---------- shared trips: travellers wrap, trips stack ---------- */
+  .friends-tabs{flex-wrap:wrap}
+  .friends-tabs button{min-height:40px;font-size:12px}
+  .friends-list{display:flex;flex-direction:column;gap:0;max-height:none;overflow:visible}
+  .friends-list li{min-height:44px;align-items:center;padding:8px 0}
 }
 
 @media(max-width:600px){

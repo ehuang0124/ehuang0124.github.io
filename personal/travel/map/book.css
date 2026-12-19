@@ -118,9 +118,8 @@
 
   .book{padding:18px 0 28px}
   .book-head{margin-bottom:16px}
-  .book-shelf{display:flex;gap:8px;margin:0 -16px 14px;padding:0 16px 4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
-  .book-shelf::-webkit-scrollbar{display:none}
-  .book-shelf-item{flex:0 0 138px;min-height:70px;scroll-snap-align:start}
+  .book-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+  .book-shelf-item{min-height:64px;padding:10px 12px}
   .book-sort{flex:1}
   .book-sort button{flex:1;min-height:40px;padding:0 6px}
   .book-grid{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px 4px}

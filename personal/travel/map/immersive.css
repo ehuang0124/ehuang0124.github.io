@@ -61,7 +61,7 @@ body[data-atlas-theme="okinawa"]{--chapter-image:url('./images/okinawa.jpg');--c
 .site-menu-toggle i:after{content:"";position:absolute;top:5px;left:0;right:0;border-top:2px solid currentColor}
 .site-menu-toggle:hover{color:var(--ng-red)}
 
-/* ---------- collection bar — visible tabs, not a hamburger — with working carousel ---------- */
+/* ---------- collection bar — every collection visible at once, no sideways scroll ---------- */
 .atlas-collections{
   position:relative;
   display:flex;align-items:center;gap:8px;
@@ -73,34 +73,17 @@ body[data-atlas-theme="okinawa"]{--chapter-image:url('./images/okinawa.jpg');--c
   display:flex;align-items:center;gap:14px;
   min-height:64px;padding:10px 0;
   flex:1;min-width:0;
-  overflow-x:auto;overflow-y:hidden;
-  scroll-behavior:smooth;scroll-snap-type:x proximity;
-  scrollbar-width:none;-ms-overflow-style:none;
-  -webkit-overflow-scrolling:touch;
 }
-.atlas-collections-in::-webkit-scrollbar{display:none}
 .collections-pills{
-  display:flex;align-items:stretch;gap:8px;flex:1;min-width:0;
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;flex:1;min-width:0;
 }
-.carousel-nav{
-  flex:none;display:grid;place-items:center;
-  width:34px;height:34px;border-radius:50%;
-  border:1px solid var(--ng-line);background:var(--ng-white);color:var(--ng-ink);
-  font:700 20px/1 var(--ng-sans);cursor:pointer;z-index:1;
-  transition:background .18s,color .18s,border-color .18s,opacity .18s;
-}
-.carousel-nav:hover{background:var(--ng-ink);color:var(--ng-white);border-color:var(--ng-ink)}
-.carousel-nav:disabled{opacity:.28;pointer-events:none}
-.carousel-nav[hidden]{display:none !important}
-@media(max-width:600px){.carousel-nav{width:30px;height:30px;font-size:18px}}
 .collection-pill{
   display:flex;align-items:center;gap:10px;
-  min-width:0;flex:1 1 0;
+  min-width:0;
   padding:10px 14px;
   border:1.5px solid var(--ng-line);border-radius:12px;
   background:var(--ng-white);color:var(--ng-ink-soft);
   text-align:left;cursor:pointer;white-space:nowrap;
-  scroll-snap-align:start;
   transition:border-color .18s,background .18s,color .18s,transform .18s,box-shadow .18s;
 }
 .collections-pills .collection-pill:focus-visible{outline:2px solid var(--ng-red);outline-offset:2px}
@@ -130,8 +113,13 @@ body[data-atlas-theme="okinawa"]{--chapter-image:url('./images/okinawa.jpg');--c
 .overview-icon{font-size:12px;line-height:1}
 
 @media(max-width:1100px){
-  .collection-pill{flex:0 0 auto;min-width:160px;max-width:220px}
   .collection-pill small{display:none}
+}
+/* Narrow windows and iPad portrait: three cards over two, never a strip. */
+@media(max-width:1000px){
+  .collections-pills{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .collection-pill{grid-column:span 2}
+  .collection-pill:nth-child(n+4){grid-column:span 3}
 }
 @media(max-width:860px){
   .site-header{min-height:64px;gap:12px}
@@ -140,7 +128,7 @@ body[data-atlas-theme="okinawa"]{--chapter-image:url('./images/okinawa.jpg');--c
   .atlas-collections{margin:0 -16px 12px;padding:0 16px}
   .atlas-collections-in{min-height:58px;padding:8px 0;gap:10px}
   .collections-pills{gap:7px}
-  .collection-pill{padding:9px 11px;flex:0 0 auto}
+  .collection-pill{padding:9px 11px}
   .collection-pill small{display:none}
   .pill-num{font-size:9px}
   .pill-name strong{font-size:12px}

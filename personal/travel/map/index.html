@@ -68,7 +68,6 @@
       </div>
     </header>
     <nav class="atlas-collections" aria-label="旅行收藏主題" data-view-panel="map">
-      <button type="button" class="carousel-nav carousel-prev" id="carousel-prev" aria-label="向左捲動收藏" hidden><span aria-hidden="true">‹</span></button>
       <div class="atlas-collections-in" id="atlas-collections-in">
         <div class="collections-pills" id="collections-pills" role="tablist" aria-label="旅行收藏">
           <button type="button" class="collection-pill" data-category="countries" role="tab" aria-selected="true" id="pill-countries"><span class="pill-num">01</span><span class="pill-name"><strong>世界國家</strong><small>THE WHOLE WORLD</small></span><span class="pill-count" id="pill-count-countries">0 / —</span></button>
@@ -79,7 +78,6 @@
         </div>
       </div>
       <button type="button" class="collections-overview" id="collection-menu-button" aria-haspopup="dialog" aria-controls="collection-menu" aria-expanded="false"><span class="overview-label">總覽</span><span class="overview-icon" aria-hidden="true">◈</span></button>
-      <button type="button" class="carousel-nav carousel-next" id="carousel-next" aria-label="向右捲動收藏" hidden><span aria-hidden="true">›</span></button>
     </nav>
 
     <main id="main">
@@ -198,7 +196,7 @@
   <dialog id="map-pop" class="map-pop" aria-labelledby="map-pop-title">
     <div class="map-pop-head"><span class="map-pop-dot" aria-hidden="true"></span><h2 id="map-pop-title">世界國家</h2><span class="map-pop-count"><b id="map-pop-visited">0</b> / <span id="map-pop-total">0</span></span><button type="button" class="map-pop-close" id="map-pop-close" aria-label="關閉地圖">×</button></div>
     <div class="map-pop-map" id="map-pop-map"></div>
-    <div class="map-pop-tools" id="map-pop-tools"></div>
+    <div class="map-pop-tools" id="map-pop-tools"><label class="region-select" for="region-select"><span class="sr-only">地區</span><select id="region-select"></select></label></div>
     <div class="map-pop-list" id="map-pop-list"></div>
     <dialog id="mobile-stamp-dialog" class="mobile-stamp-dialog" aria-labelledby="place-name" data-sheet="peek"></dialog>
   </dialog>
