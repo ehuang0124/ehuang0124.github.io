@@ -248,7 +248,7 @@
     const rows = [];
     let n = 0;
     const add = (userId, placeKey, month, companions) => {
-      rows.push({ id:`demo-stamp-${++n}`, userId, placeKey, month, companions, createdAt:`${month}-01T09:00:00.000Z` });
+      rows.push({ id:`demo-stamp-${++n}`, userId, placeKey, month, companions, createdAt:`${visitMonthToDb(month)}T09:00:00.000Z` });
     };
     // Eva and 林宜臻: a spring trip to Japan, a summer trip to the Rockies.
     add('demo-eva','countries:392','2023-04',['demo-lin']);
@@ -299,10 +299,17 @@
   }
 
   // ---------- row normalisation ----------
+  // A visit month is stored as the 1st of that month. A visit whose month the
+  // traveller doesn't remember is stored as January 2nd of its year ("YYYY" here).
+  function visitMonthToDb(month) { return /^\d{4}$/.test(month) ? `${month}-01-02` : `${month}-01`; }
+  function visitMonthFromDb(value) {
+    const text = String(value || '');
+    return /^\d{4}-01-02/.test(text) ? text.slice(0, 4) : text.slice(0, 7);
+  }
   function stampFromRow(row) {
     if (!row || typeof row.place_key !== 'string') return null;
-    const month = String(row.visit_month || '').slice(0, 7);
-    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return null;
+    const month = visitMonthFromDb(row.visit_month);
+    if (!/^\d{4}(-(0[1-9]|1[0-2]))?$/.test(month)) return null;
     return {
       id:String(row.id),
       userId:String(row.user_id),
@@ -1085,7 +1092,7 @@
       rowsById.clear();
       citiesById.clear();
       demoStore().stamps.forEach(row => {
-        const stamp = stampFromRow({ ...row, id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:`${row.month}-01` });
+        const stamp = stampFromRow({ ...row, id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:visitMonthToDb(row.month) });
         if (stamp) rowsById.set(stamp.id, stamp);
       });
       state.lastSyncAt = new Date().toISOString();
@@ -1109,7 +1116,7 @@
       citiesById.clear();
       const store = demoStore();
       store.stamps.forEach(row => {
-        const stamp = stampFromRow({ id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:`${row.month}-01`, companions:row.companions, updated_at:row.createdAt });
+        const stamp = stampFromRow({ id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:visitMonthToDb(row.month), companions:row.companions, updated_at:row.createdAt });
         if (stamp) rowsById.set(stamp.id, stamp);
       });
       (store.cities || []).forEach(row => {
@@ -1177,7 +1184,7 @@
           const { data, error } = await client.from('stamps').upsert({
             user_id:op.userId,
             place_key:op.payload.placeKey,
-            visit_month:`${op.payload.month}-01`,
+            visit_month:visitMonthToDb(op.payload.month),
             companions:op.payload.companions || [],
             updated_at:new Date().toISOString()
           }, { onConflict:'user_id,place_key,visit_month' }).select('id,user_id,place_key,visit_month,companions,created_at,updated_at').single();
@@ -1188,7 +1195,7 @@
           let id = typeof op.payload.id === 'string' && !op.payload.id.startsWith('pending-') ? op.payload.id : null;
           if (!id) {
             const { data } = await client.from('stamps').select('id').eq('user_id', op.userId)
-              .eq('place_key', op.payload.placeKey).eq('visit_month', `${op.payload.month}-01`).maybeSingle();
+              .eq('place_key', op.payload.placeKey).eq('visit_month', visitMonthToDb(op.payload.month)).maybeSingle();
             id = data?.id;
           }
           if (id) {
@@ -1250,7 +1257,7 @@
       }
     });
     if (okay && row) {
-      const stamp = stampFromRow({ id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:`${row.month}-01`, companions:row.companions, updated_at:row.createdAt });
+      const stamp = stampFromRow({ id:row.id, user_id:row.userId, place_key:row.placeKey, visit_month:visitMonthToDb(row.month), companions:row.companions, updated_at:row.createdAt });
       if (stamp) rowsById.set(stamp.id, stamp);
       return true;
     }
