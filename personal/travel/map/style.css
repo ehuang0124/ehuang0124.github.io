@@ -558,3 +558,9 @@ a{color:inherit}
 .date-months button:disabled{opacity:.3;cursor:not-allowed}
 .date-months .date-month-unknown{grid-column:1/-1;border-style:dashed;font:700 13px var(--ng-grotesk)}
 .date-stamp-picker button:focus-visible,.date-stamp-picker input:focus-visible{outline:2px solid var(--ng-red);outline-offset:2px}
+/* Stamp first, details after: before a stamp only the stamp button shows; once
+   stamped, the month and companions of that stamp appear in its place. A taken
+   default month brings the month picker back beside the button. */
+.stamp-panel:not(.is-stamped):not(.needs-month) :is(#visit-date-label,.date-stamp-picker){display:none}
+.stamp-panel:not(.is-stamped) .companion-block{display:none}
+.stamp-panel.is-stamped #stamp-button{display:none}
