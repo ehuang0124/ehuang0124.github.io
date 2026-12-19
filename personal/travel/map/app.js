@@ -821,8 +821,6 @@
     list.scrollTop = oldScroll;
   }
 
-  // The sheet steps through the open list in index order.
-  function deckPlaces() { return visiblePlaces().filter(place => place.category === category); }
   function reducedMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
   let peekId = null;
   // Outline a place on the map and, when it is off screen, pan the map to it
@@ -1393,39 +1391,6 @@
     if (!mobileLayout.matches) closeMapPop();
     renderRegionIndex();
   });
-  // ‹ › (or a sideways swipe on the sheet's top bar) steps through the places
-  // of the open list without closing, so a whole trip stamps in a row.
-  function updateSheetSteps() {
-    const order = deckPlaces();
-    const index = order.findIndex(place => place.id === selectedPlace()?.id);
-    $('#sheet-prev').disabled = index <= 0;
-    $('#sheet-next').disabled = index < 0 || index >= order.length - 1;
-    $('#sheet-position').textContent = index < 0 ? '' : `${index + 1} / ${order.length}`;
-  }
-  function stepPlace(direction) {
-    const order = deckPlaces();
-    const index = order.findIndex(place => place.id === selectedPlace()?.id);
-    const next = order[index + direction];
-    if (index < 0 || !next) return;
-    selectPlace(next.id, true);
-  }
-  $('#sheet-prev').addEventListener('click', () => stepPlace(-1));
-  $('#sheet-next').addEventListener('click', () => stepPlace(1));
-  (() => {
-    const bar = $('.stamp-panel-top');
-    let start = null;
-    bar.addEventListener('pointerdown', event => {
-      if (!stampOpen() || event.target.closest('button')) return;
-      start = { id:event.pointerId, x:event.clientX, y:event.clientY };
-    });
-    bar.addEventListener('pointerup', event => {
-      if (!start || start.id !== event.pointerId) return;
-      const dx = event.clientX - start.x, dy = event.clientY - start.y;
-      start = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepPlace(dx < 0 ? 1 : -1);
-    });
-    bar.addEventListener('pointercancel', () => { start = null; });
-  })();
   function selectPlace(id,focus = false,fromIndex = false) {
     const place = catalogue[category].find(p => p.id === id);
     if (!place) return;
@@ -1441,7 +1406,6 @@
     renderMap();
     renderDirectory();
     hideTooltip();
-    updateSheetSteps();
     if (phone) {
       updateMapPopHead();
       openMobileStamp();
