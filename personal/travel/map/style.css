@@ -544,7 +544,7 @@ a{color:inherit}
 .date-picker-year button{width:44px;height:44px;border:1px solid var(--ng-line-strong);border-radius:var(--ng-r-sm);background:var(--ng-white);color:inherit;font-size:24px;line-height:1}
 .date-picker-year button:hover:not(:disabled){background:var(--ng-navy-soft)}
 .date-picker-year button:disabled{opacity:.3;cursor:not-allowed}
-.stamp-fields .date-picker-year input{width:76px;height:44px;padding:6px;border:1px solid var(--ng-line-strong);border-radius:var(--ng-r-sm);background:var(--ng-white);color:inherit;text-align:center;font:700 16px var(--ng-grotesk);appearance:textfield}
+#date-dialog .date-picker-year input{width:76px;height:44px;padding:6px;border:1px solid var(--ng-line-strong);border-radius:var(--ng-r-sm);background:var(--ng-white);color:inherit;text-align:center;font:700 16px var(--ng-grotesk);appearance:textfield}
 .date-picker-year input::-webkit-inner-spin-button,.date-picker-year input::-webkit-outer-spin-button{appearance:none;margin:0}
 .date-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .date-months button{min-height:44px;padding:4px;border:1px solid var(--ng-line-strong);border-radius:var(--ng-r-sm);background:var(--ng-white);color:inherit;font:700 12px var(--ng-grotesk)}
@@ -554,12 +554,16 @@ a{color:inherit}
 .date-months button:disabled{opacity:.3;cursor:not-allowed}
 .date-months .date-month-unknown{grid-column:1/-1;border-style:dashed;font:700 13px var(--ng-grotesk)}
 .date-stamp-picker button:focus-visible,.date-stamp-picker input:focus-visible{outline:2px solid var(--ng-red);outline-offset:2px}
-/* Stamp first, details after: before a stamp only the stamp button shows; once
-   stamped, the month and companions of that stamp appear in its place. A taken
-   default month brings the month picker back beside the button. */
-.stamp-panel:not(.is-stamped):not(.needs-month) :is(#visit-date-label,.date-stamp-picker){display:none}
-.stamp-panel:not(.is-stamped) .companion-block{display:none}
-.stamp-panel.is-stamped #stamp-button{display:none}
+/* Stamp first, details after: the panel holds only the stamp button; the month
+   and companions are asked in pop-ups right after a stamp (#date-dialog, then
+   #companion-dialog), each with 跳過. */
+.stamp-panel .companion-block{display:none}
+#date-dialog{width:min(94vw,440px);max-height:min(90vh,760px);overflow-y:auto;padding:22px 24px 20px}
+#date-dialog h2{margin:10px 0 14px;font:900 24px/1.3 var(--ng-sans)}
+#date-dialog .date-picker-toggle,#date-dialog .date-picker-heading{display:none}
+#date-dialog .date-picker-panel{display:block;margin:0;padding:0;border:0}
+.dialog-skip{display:block;width:100%;min-height:44px;margin:10px 0 0;border:1px solid var(--ng-line-strong);border-radius:999px;background:var(--ng-white);color:var(--ng-ink);font:700 14px var(--ng-sans)}
+.dialog-skip[hidden]{display:none}
 /* Status lines (stamped, synced, recorded) stay for screen readers only; only
    a problem the traveller must act on is shown. Each record keeps its own sync badge. */
 .stamp-feedback:not(.error){position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

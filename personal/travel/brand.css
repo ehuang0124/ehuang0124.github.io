@@ -1061,13 +1061,13 @@ section.hero .hero-credit{top:22px;bottom:auto;right:16px;color:rgba(255,255,255
 
 .footer{font-family:var(--ng-sans);font-weight:500;font-size:10.5px;letter-spacing:.02em;color:var(--ng-muted)}
 .footer a{color:var(--ng-ink-soft);font-weight:700}
-#city-dialog,#companion-dialog,#account-dialog{
+#city-dialog,#companion-dialog,#account-dialog,#date-dialog{
   border:1px solid var(--ng-line);
   border-radius:var(--ng-r-lg);
   background:var(--ng-white);color:var(--ng-ink);
   box-shadow:0 30px 70px -40px rgba(20,25,30,.55);
 }
-#city-dialog::backdrop,#companion-dialog::backdrop,#account-dialog::backdrop{background:rgba(18,25,32,.55);backdrop-filter:blur(2px)}
+#city-dialog::backdrop,#companion-dialog::backdrop,#account-dialog::backdrop,#date-dialog::backdrop{background:rgba(18,25,32,.55);backdrop-filter:blur(2px)}
 .dialog-top{font-family:var(--ng-grotesk);font-weight:700;color:var(--ng-red)}
 .dialog-top button{color:var(--ng-muted)}
 #city-dialog h2,#companion-dialog h2,#account-dialog h2{font-family:var(--ng-sans);font-weight:900;letter-spacing:.02em}

@@ -88,7 +88,7 @@
   .mobile-stamp .stamp-panel-top{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:flex-end;height:0;padding:0 12px;border:0;background:none;overflow:visible}
   .mobile-stamp .stamp-panel-label{display:none}
   .mobile-stamp-close{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-top:12px;border:0;border-radius:50%;background:var(--ng-paper);color:var(--ng-ink);font-size:24px;line-height:1}
-  /* name, then month + stamp button, then the rest to scroll down to */
+  /* name, then the stamp button, then the rest to scroll down to */
   .mobile-stamp .stamp-panel-inner{display:flex;flex-direction:column;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
   .mobile-stamp .place-heading{order:0;padding:16px 52px 0 0}
   .mobile-stamp .stamp-fields{order:1}
@@ -97,26 +97,11 @@
   .mobile-stamp .place-heading h2{font-size:24px;line-height:1.2}
   .mobile-stamp .place-heading #place-en{margin-top:2px}
   .mobile-stamp .impression-paper{min-height:200px;margin:16px 0 0}
-  .mobile-stamp .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"label label" "date stamp" "panel panel" "msg msg" "who who";gap:0 8px;align-items:stretch;margin:12px 0 0}
-  .mobile-stamp #visit-date-label{grid-area:label;margin:10px 0 8px}
-  .mobile-stamp .stamp-panel:not(.is-stamped) #visit-date-label{display:none}
-  /* before a stamp the button takes the whole row; after it, the month does */
-  .mobile-stamp .stamp-panel:not(.is-stamped):not(.needs-month) .stamp-button{grid-column:1/-1}
-  .mobile-stamp .stamp-panel.is-stamped .stamp-fields{grid-template-areas:"msg msg" "label label" "date date" "panel panel" "who who"}
-  .mobile-stamp .date-stamp-picker{display:contents}
-  .mobile-stamp .date-picker-toggle{grid-area:date;height:100%;min-height:52px;gap:6px;padding-inline:10px;border-radius:12px}
-  .mobile-stamp .date-picker-action{display:none}
-  .mobile-stamp .date-picker-value{font-size:13px;white-space:nowrap}
-  .mobile-stamp .date-picker-panel{grid-area:panel}
-  .mobile-stamp .stamp-button{grid-area:stamp;min-height:52px;margin:0;padding-inline:12px;border-radius:12px;font-size:14px;white-space:nowrap}
-  .mobile-stamp .stamp-button-arrow{display:none}
+  .mobile-stamp .stamp-fields{display:block;margin:14px 0 0}
+  .mobile-stamp .stamp-button{width:100%;min-height:54px;margin:0;border-radius:12px;font-size:15px}
   .mobile-stamp .stamp-button:not(.locked){background:var(--family-deep,#2b4f7a);border-color:var(--family-deep,#2b4f7a)}
   .mobile-stamp .stamp-button:not(.locked):hover{background:var(--family-ink,#17304c)}
-  .mobile-stamp .stamp-feedback{grid-area:msg;margin:6px 0 0}
-  .mobile-stamp .companion-block{grid-area:who;margin:10px 0 0}
-  .mobile-stamp .companion-block:has(#companion-manage[hidden]){display:none}
-  .mobile-stamp .companion-head{display:flex;align-items:center;gap:8px}
-  .mobile-stamp .companion-manage{width:auto;min-height:40px;padding:5px 10px;font-size:11px}
+  .mobile-stamp .stamp-feedback{margin:6px 0 0}
   .mobile-stamp .stamp-history{margin-top:12px}
 
   /* ---------- hero and board heading: the cards carry the counts ---------- */
