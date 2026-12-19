@@ -223,7 +223,7 @@ const config = `window.TravelAtlasConfig={supabaseUrl:'',supabaseAnonKey:'',loca
       // Closing/reopening and crossing the responsive breakpoint reuse one control.
       if (mobile) {
         await toggle.click();
-        await page.locator('#mobile-stamp-close').click();
+        await page.locator('#map-pop-close').click();
         await dialog.waitFor({state:'hidden'});
         assert.equal(await picker.isHidden(), true);
         assert.equal(await page.locator('.atlas-grid > .stamp-panel').count(), 1);

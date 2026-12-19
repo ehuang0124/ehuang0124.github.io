@@ -598,7 +598,6 @@
     $('#stamp-face-date').textContent = printedDate(primaryMonth || (validDate(dateInput.value) ? dateInput.value : ''));
     const history = $('#stamp-history');
     history.hidden = stamps.length === 0;
-    $('#history-count').textContent = cloudMode() ? `${stamps.length} 個月份 · ${scopeRows(place).length} 枚戳章` : `${stamps.length} 枚戳章`;
     const historyList = $('#history-list');
     historyList.replaceChildren();
     [...stampDetails(place)].reverse().forEach(detail => {
@@ -609,7 +608,7 @@
       if (cloudMode()) {
         row.classList.toggle('not-mine', !detail.mine);
         const names = companionNames(detail.companions);
-        const who = makeElement('span', 'history-who', names.length ? `與 ${names.join('、')}` : (detail.mine ? '獨自旅行' : ''));
+        const who = makeElement('span', 'history-who', names.length ? `與 ${names.join('、')}` : '');
         row.append(who);
         if (!detail.mine) {
           const mine = makeElement('span', 'history-mine-mark', '他人');
@@ -617,9 +616,10 @@
           row.append(mine);
         }
         // The page never claims the cloud has a record the transport has not
-        // confirmed; a failed write stays visible with its own retry.
+        // confirmed: a queued or failed write is marked (failed with a retry);
+        // a confirmed one carries no badge, to keep the row short.
         const sync = recordSyncState(place, detail.month);
-        if (detail.mine && sync) {
+        if (detail.mine && sync && sync !== 'synced') {
           const badge = makeElement('span', `history-sync${sync === 'failed' ? ' failed' : sync === 'pending' ? ' waiting' : ''}`, sync === 'failed' ? '未同步' : sync === 'pending' ? '待同步' : '已同步');
           badge.title = sync === 'failed' ? '同步失敗；會自動重試，也可以按「重試」。' : sync === 'pending' ? '待同步。' : '已同步。';
           row.append(badge);
@@ -1188,7 +1188,11 @@
     event.preventDefault();
     closeStampSheet();
   });
-  $('#map-pop-close').addEventListener('click', closeMapPop);
+  // One × only: with a place open it goes back to the list, otherwise it closes the map.
+  function updateMapPopClose() {
+    $('#map-pop-close').setAttribute('aria-label', stampOpen() ? '回到地點清單' : '關閉地圖');
+  }
+  $('#map-pop-close').addEventListener('click', () => { if (stampOpen()) closeStampSheet(); else closeMapPop(); });
   function stampOpen() { return !mobileStamp.hidden; }
   function openMobileStamp() {
     if (!mobileLayout.matches) return;
@@ -1199,13 +1203,14 @@
     if (!stampOpen()) {
       mobileStamp.hidden = false;
       mapPop.classList.add('sheet-open');
-      $('#mobile-stamp-close').focus({preventScroll:true});
+      updateMapPopClose();
+      $('#map-pop-close').focus({preventScroll:true});
     }
   }
   // Back to the list: the panel goes home and the chosen row comes into view.
   function closeStampSheet() {
     if (!stampOpen()) return;
-    const hadFocus = mobileStamp.contains(document.activeElement);
+    const hadFocus = mobileStamp.contains(document.activeElement) || document.activeElement === $('#map-pop-close');
     justStamped = null;
     closeDatePicker();
     mobileStamp.hidden = true;
@@ -1214,8 +1219,8 @@
     hidePin();
     revealListRow();
     if (hadFocus) (list.querySelector('[aria-current="true"]') || $('#map-pop-close')).focus({preventScroll:true});
+    updateMapPopClose();
   }
-  $('#mobile-stamp-close').addEventListener('click', closeStampSheet);
   // On a phone there is no hover, so a tapped place keeps its name pinned over
   // the map until the sheet closes or another place is chosen.
   function pinPlace(place) {

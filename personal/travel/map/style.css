@@ -580,3 +580,13 @@ a{color:inherit}
 .next-toggle[hidden]{display:none}
 .next-toggle[aria-pressed="true"]{border-style:solid;border-color:var(--ng-navy);background:var(--ng-navy-soft)}
 .next-toggle:disabled{opacity:.5;cursor:not-allowed}
+/* 到訪紀錄: readable size, one short row per visit (month, companions, ×). */
+.history-title{font-size:15px}
+.stamp-history ul{max-height:none;margin-top:6px}
+.stamp-history li{gap:10px;min-height:48px;padding:6px 0;font-size:16px}
+.stamp-history li:before{display:none}
+.stamp-history li time{font-weight:700;color:var(--ng-ink)}
+.history-who{margin-left:0;font-size:14px}
+.history-mine-mark,.history-sync{font-size:12px;padding:2px 6px;border-radius:6px}
+.history-retry{font-size:13px}
+.stamp-history li button[data-date]{display:grid;place-items:center;width:40px;height:40px;font-size:22px}

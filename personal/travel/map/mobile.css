@@ -15,7 +15,7 @@
    region chips and destination list out in #map-pop, and a chosen place swaps
    the list for the real detail panel (#mobile-stamp) in that same view. Desktop keeps the
    side-by-side board, so everything here is phone-only. */
-.region-index,.map-open,.map-pop,.mobile-stamp-close{display:none}
+.region-index,.map-open,.map-pop{display:none}
 @media(max-width:700px){
   /* ---- home ---- */
   .atlas-board{border:0;background:transparent;overflow:visible}
@@ -84,13 +84,11 @@
   .map-pop .mobile-stamp{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;--stamp-ink:var(--family-deep,#2b4f7a)}
   .map-pop .mobile-stamp[hidden]{display:none}
   .mobile-stamp .stamp-panel{display:block;border:0;background:transparent}
-  /* one × in the corner, riding along while the panel scrolls: it goes back to the list */
-  .mobile-stamp .stamp-panel-top{position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:flex-end;height:0;padding:0 12px;border:0;background:none;overflow:visible}
-  .mobile-stamp .stamp-panel-label{display:none}
-  .mobile-stamp-close{display:grid;place-items:center;flex:none;width:40px;height:40px;margin-top:12px;border:0;border-radius:50%;background:var(--ng-paper);color:var(--ng-ink);font-size:24px;line-height:1}
+  /* no second ×: the map's own × goes back to the list while a place is open */
+  .mobile-stamp .stamp-panel-top{display:none}
   /* name, then the stamp button, then the rest to scroll down to */
   .mobile-stamp .stamp-panel-inner{display:flex;flex-direction:column;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-  .mobile-stamp .place-heading{order:0;padding:16px 52px 0 0}
+  .mobile-stamp .place-heading{order:0;padding:16px 0 0}
   .mobile-stamp .stamp-fields{order:1}
   .mobile-stamp .impression-paper{order:2}
   .mobile-stamp :is(.stamp-signatures,.stamp-history,.delete-city){order:3}

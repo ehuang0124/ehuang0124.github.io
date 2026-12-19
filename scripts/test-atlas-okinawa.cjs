@@ -52,7 +52,7 @@ const pause = () => new Promise(r => setTimeout(r, 30));
   assert($('#place-list [data-place="shuri"]'));
   $('#place-list [data-place="shuri"]').click();
   assert.equal($('#place-name').textContent, '首里城');
-  assert.equal($('#history-count').textContent, '1 枚戳章');
+  assert.equal(d.querySelectorAll('#history-list li').length, 1);
   assert.equal(JSON.parse(w.localStorage.getItem('eva.travel.stamp-atlas.v1')).visits['okinawa:shuri'][0], '2024-03');
   assert.deepEqual(JSON.parse(w.localStorage.getItem('okinawa-visited-v2')), ['churaumi','shuri']);
   assert.deepEqual(errors, []);
