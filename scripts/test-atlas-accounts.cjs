@@ -1069,7 +1069,7 @@ async function main() {
     await page.settle();
     click(page.window, page.$('#stamp-button'));
     await page.settle();
-    assert(page.$('#stamp-feedback').textContent.includes('已記錄'), 'demo stamps are recorded locally');
+    assert(page.$('#stamp-feedback').textContent.includes('已蓋章'), 'demo stamps are recorded locally');
     assert(page.$('#friends-tabs').textContent.length > 0, 'demo exposes companions');
     click(page.window, page.$('#account-menu-button'));
     await page.settle();

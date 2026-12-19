@@ -375,7 +375,19 @@
   $('#graticule').setAttribute('d', world.graticule);
   let category = 'countries';
   let region = 'all';
-  let visitedOnly = false;
+  // List filter: '' (everything), 'stamped' (已蓋章) or 'next' (下一站).
+  let listFilter = '';
+  function nextStops() { return account && signedIn() ? account.nextStops() : []; }
+  function isNext(place) { return Boolean(place) && nextStops().includes(place.key); }
+  function passesFilter(place) {
+    if (listFilter === 'stamped') return isStamped(place);
+    if (listFilter === 'next') return isNext(place);
+    return true;
+  }
+  function placeByKey(key) {
+    for (const cat of CATEGORY_ORDER) { const found = catalogue[cat].find(place => place.key === key); if (found) return found; }
+    return null;
+  }
   let query = '';
   const selectedByCategory = Object.fromEntries(CATEGORY_ORDER.map(cat => [cat, CATEGORIES[cat].initial]));
   let view = {x:0,y:0,w:1000,h:520};
@@ -631,6 +643,7 @@
       historyList.append(row);
     });
     renderCompanionControls(place);
+    renderNextToggle(place);
     applyPermission();
     $('#delete-city').hidden = !place.custom || !editable() || (cloudMode() && !isMineCustom(place));
     if (justStamped && (justStamped.key !== place.key || !ownVisits(place).includes(justStamped.month))) justStamped = null;
@@ -738,8 +751,10 @@
   }
   function visiblePlaces() {
     const term = query.normalize('NFKD').toLocaleLowerCase().trim();
+    // 下一站 spans every collection and keeps the traveller's own order.
+    if (listFilter === 'next' && !term) return nextStops().map(placeByKey).filter(Boolean);
     const pool = searchPool();
-    const found = pool.filter(place => (term || matchesRegion(place)) && (!visitedOnly || isStamped(place)) && (!term || `${place.zh} ${place.code || ''} ${place.abbr || ''} ${place.en} ${place.country || ''} ${place.where || ''} ${place.capital || ''}`.normalize('NFKD').toLocaleLowerCase().includes(term)));
+    const found = pool.filter(place => (term || matchesRegion(place)) && passesFilter(place) && (!term || `${place.zh} ${place.code || ''} ${place.abbr || ''} ${place.en} ${place.country || ''} ${place.where || ''} ${place.capital || ''}`.normalize('NFKD').toLocaleLowerCase().includes(term)));
     // A board lists its cities in rank order; a typed term keeps the A–Z index.
     if (!term && boardRanks.has(region)) found.sort((a, b) => boardEntry(a).rank - boardEntry(b).rank || collator.compare(a.zh, b.zh));
     return found;
@@ -752,11 +767,12 @@
     const fragment = document.createDocumentFragment();
     if (!places.length) {
       const empty = makeElement('div', 'empty-results');
-      empty.append(makeElement('strong', '', visitedOnly && !query ? '還沒有蓋章的地方。' : '沒有找到這一站。'));
-      empty.append(makeElement('span', '', visitedOnly ? '切換「只看已蓋章」，或換個分區再找找。' : '試試其他關鍵字，或選擇「全部」分區。'));
+      const nextList = listFilter === 'next' && !query.trim();
+      empty.append(makeElement('strong', '', nextList ? '還沒有下一站。' : listFilter === 'stamped' && !query ? '還沒有蓋章的地方。' : '沒有找到這一站。'));
+      if (!nextList) empty.append(makeElement('span', '', listFilter ? '換個分類，或換個分區再找找。' : '試試其他關鍵字，或選擇「全部」分區。'));
       // A name the atlas does not have yet can still become one of your own.
       const term = query.trim();
-      if (term && !visitedOnly) {
+      if (term && !listFilter) {
         const add = makeElement('button', 'add-city', `＋ 把「${term}」新增為自己的城市`);
         add.type = 'button';
         add.dataset.addCity = term;
@@ -769,7 +785,7 @@
       button.dataset.place = place.id;
       paint(button, place);
       if (selectedPlace()?.id === place.id) button.setAttribute('aria-current', 'true');
-      const ranked = query.trim() ? null : boardEntry(place);
+      const ranked = query.trim() || listFilter === 'next' ? null : boardEntry(place);
       button.append(makeElement('span', `item-index${ranked ? ' item-rank' : ''}`, ranked ? String(ranked.rank).padStart(2, '0') : String(index + 1).padStart(3, '0')));
       const info = makeElement('span', 'item-info');
       const name = makeElement('strong', 'item-place-name');
@@ -911,7 +927,7 @@
     for (const state of stateSource) {
       const path = statePaths.get(state.id);
       const place = catalogue.na.find(item => item.id === state.id);
-      const allowed = showStates && matchesRegion(place) && (!visitedOnly || isStamped(place));
+      const allowed = showStates && matchesRegion(place) && passesFilter(place);
       path.classList.toggle('selectable',allowed);
       path.classList.toggle('outside',showStates && !allowed);
       path.classList.toggle('done',showStates && isStamped(place));
@@ -972,7 +988,7 @@
     countryPaths.get('392')?.classList.toggle('covered', show);
     for (const [id, path] of jpPrefPaths) {
       const place = jpPrefPlaces.get(id);
-      const allowed = show && matchesRegion(place) && (!visitedOnly || isStamped(place));
+      const allowed = show && matchesRegion(place) && passesFilter(place);
       path.classList.toggle('selectable', allowed);
       path.classList.toggle('outside', show && !allowed);
       path.classList.toggle('done', show && isStamped(place));
@@ -988,7 +1004,7 @@
     world.countries.forEach(country => {
       const path = countryPaths.get(country.id);
       const place = countryById.get(country.id);
-      const allowed = category === 'countries' && matchesRegion(place) && (!visitedOnly || isStamped(place));
+      const allowed = category === 'countries' && matchesRegion(place) && passesFilter(place);
       path.classList.toggle('selectable', allowed);
       path.classList.toggle('outside', category === 'countries' && !allowed);
       path.classList.toggle('done', category === 'countries' && isStamped(place));
@@ -1044,7 +1060,7 @@
           fragment.append(mark);
         }
       }
-      const points = catalogue[category].filter(place => !place.isState && !place.isPref && matchesRegion(place) && (!visitedOnly || isStamped(place)));
+      const points = catalogue[category].filter(place => !place.isState && !place.isPref && matchesRegion(place) && passesFilter(place));
       points.sort((a,b) => Number(a.id === selectedPlace().id) - Number(b.id === selectedPlace().id));
       const radius = 4.5 / scale;
       for (const place of points) {
@@ -1106,7 +1122,7 @@
   const stampPanel = $('.stamp-panel');
   const travellers = {
     map: [$('.map-column')],
-    tools: [$('#region-controls'), $('#visited-filter')],
+    tools: [$('#region-controls'), $('#list-filters')],
     list: [$('.directory-results'), list]
   };
   const homeSlots = new Map();
@@ -1371,9 +1387,10 @@
     if (!CATEGORIES[next]) return;
     category = next;
     region = 'all';
-    visitedOnly = false;
+    // 下一站 spans every collection, so it stays on when a stop opens another one.
+    if (listFilter !== 'next') listFilter = '';
     query = '';
-    $('#visited-filter').setAttribute('aria-pressed','false');
+    renderListFilters();
     $('#place-search').value = '';
     currentMessage = null;
     updateCategoryUI();
@@ -1574,11 +1591,46 @@
     if (button) selectPlaceAnywhere(button.dataset.place);
   });
   $('#place-search').addEventListener('input',event => { query=event.target.value; renderDirectory(true); });
-  $('#visited-filter').addEventListener('click',event => {
-    visitedOnly = !visitedOnly;
-    event.currentTarget.setAttribute('aria-pressed',String(visitedOnly));
-    renderMap();renderDirectory(true);
+  function renderListFilters() {
+    const list = nextStops();
+    const nextButton = $('#next-filter');
+    nextButton.hidden = !signedIn() || !account;
+    if (nextButton.hidden && listFilter === 'next') listFilter = '';
+    $('#next-count').textContent = `${list.length}/${account?.nextMax || 10}`;
+    $('#visited-filter').setAttribute('aria-pressed', String(listFilter === 'stamped'));
+    nextButton.setAttribute('aria-pressed', String(listFilter === 'next'));
+  }
+  function setListFilter(next) {
+    listFilter = listFilter === next ? '' : next;
+    renderListFilters();
+    renderMap();
+    renderDirectory(true);
+  }
+  $('#visited-filter').addEventListener('click', () => setListFilter('stamped'));
+  $('#next-filter').addEventListener('click', () => setListFilter('next'));
+  // Add or drop the open place from 下一站 (at most ten).
+  function renderNextToggle(place) {
+    const button = $('#next-toggle');
+    button.hidden = !account || !editable() || !place;
+    if (button.hidden) return;
+    const listed = isNext(place);
+    const full = !listed && nextStops().length >= (account.nextMax || 10);
+    button.setAttribute('aria-pressed', String(listed));
+    button.disabled = full;
+    button.textContent = listed ? '✓ 在下一站' : full ? `下一站已滿（${account.nextMax || 10}）` : '＋ 加入下一站';
+  }
+  $('#next-toggle').addEventListener('click', () => {
+    const place = selectedPlace();
+    if (!place || !account || !editable()) return;
+    const list = nextStops();
+    account.setNextStops(list.includes(place.key) ? list.filter(key => key !== place.key) : [...list, place.key]);
   });
+  function refreshNext() {
+    renderListFilters();
+    renderNextToggle(selectedPlace());
+    renderMap();
+    renderDirectory();
+  }
   // One custom picker; the hidden field holds the canonical YYYY-MM value.
   // Validate explicitly: hidden inputs do not participate in native validation.
   const datePicker = $('#date-stamp-picker');
@@ -1712,6 +1764,8 @@
     const stamps = ownVisits(place);
     if (!validDate(date) || stamps.includes(date)) return false;
     justStamped = { key:place.key, month:date };
+    // A stop you have now stamped is no longer ahead of you.
+    if (isNext(place)) account.setNextStops(nextStops().filter(key => key !== place.key));
     const companions = activeCompanionIds();
     if (!cloudMode()) {
       data.visits[place.key] = [...stamps,date].sort();
@@ -2140,6 +2194,7 @@
   }
 
   function refreshAll(message, type) {
+    renderListFilters();
     updateCategoryUI();
     renderRegions();
     renderDetail();
@@ -2316,6 +2371,7 @@
       writeCache();
     });
     account.on('cities', () => { applyAccount(); refreshAll(); });
+    account.on('next', refreshNext);
     account.on('profiles', () => {
       atlasAccount.profiles = account.profiles();
       renderDetail();

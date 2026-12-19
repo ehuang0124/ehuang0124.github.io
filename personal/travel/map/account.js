@@ -18,6 +18,10 @@
   const OUTBOX_KEY = 'eva.travel.atlas.outbox.v1';
   const DEMO_KEY = 'eva.travel.atlas.demo.v1';
   const DEMO_SESSION_KEY = 'eva.travel.atlas.demo.session';
+  // 下一站: each traveller's list of up to ten places, cached per user id so it
+  // survives a reload offline and works before the next_stops table exists.
+  const NEXT_KEY = 'eva.travel.atlas.next.v1';
+  const NEXT_MAX = 10;
   // Without a Supabase project the page still needs a way to tell the owner
   // from a visitor. This key holds the local (browser-only) traveller session.
   const LOCAL_SESSION_KEY = 'eva.travel.atlas.session.v1';
@@ -48,6 +52,7 @@
   const rowsById = new Map();
   const citiesById = new Map();
   const profiles = new Map();
+  const nextStops = new Map();
   const state = {
     mode:'local',
     connection:'local',
@@ -363,6 +368,31 @@
   // Every mode now requires a signed-in traveller before anything can change.
   function canEdit() { return Boolean(state.user); }
 
+  function cleanNext(list) {
+    if (!Array.isArray(list)) return [];
+    return [...new Set(list.filter(key => typeof key === 'string' && key.length >= 1 && key.length <= 120))].slice(0, NEXT_MAX);
+  }
+  function readNextCache() {
+    const raw = readJSON(NEXT_KEY, {});
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  }
+  function cacheNext(userId, list) {
+    const all = readNextCache();
+    all[userId] = list;
+    writeJSON(NEXT_KEY, all);
+  }
+  function myNextStops() {
+    if (!state.user) return [];
+    if (!nextStops.has(state.user.id)) nextStops.set(state.user.id, cleanNext(readNextCache()[state.user.id]));
+    return nextStops.get(state.user.id).slice();
+  }
+  // A missing next_stops table (migration not run yet) keeps the list in this
+  // browser and must never hold up the stamps queued behind it.
+  function nextTableMissing(error) {
+    const text = `${error?.message || ''} ${error?.code || ''}`;
+    return /next_stops|PGRST205|42P01/i.test(text) && /does not exist|schema cache|PGRST205|42P01|not find/i.test(text);
+  }
+
   function sortRows() {
     return [...rowsById.values()].sort((a, b) => a.month.localeCompare(b.month) || a.placeKey.localeCompare(b.placeKey));
   }
@@ -387,6 +417,8 @@
     profiles:() => new Map(profiles),
     profile: id => profiles.get(id) || null,
     rows: visibleRows,
+    nextStops: myNextStops,
+    nextMax: NEXT_MAX,
     myRows,
     cities: visibleCities,
     pendingOps: outboxForCurrentUser,
@@ -1124,9 +1156,11 @@
         if (city) citiesById.set(city.id, city);
       });
       profilesLoadDemo();
+      Object.entries(store.next || {}).forEach(([id, list]) => nextStops.set(id, cleanNext(list)));
       state.lastSyncAt = new Date().toISOString();
       emit('rows', { reset:true });
       emit('cities', { reset:true });
+      emit('next', myNextStops());
       emit('status', status());
       return { ok:true };
     }
@@ -1152,11 +1186,13 @@
       (cities || []).forEach(row => { const city = cityFromRow(row); if (city) citiesById.set(city.id, city); });
       const { data:profileRows } = await client.from('profiles').select('id,display_name,avatar_url,discoverable');
       (profileRows || []).forEach(row => profiles.set(String(row.id), profileFromRow(row)));
+      await pullNextStops();
       state.lastSyncAt = new Date().toISOString();
       setConnection('online');
       emit('rows', { reset:true });
       emit('cities', { reset:true });
       emit('profiles', profiles);
+      emit('next', myNextStops());
       emit('status', status());
       return { ok:true };
     } catch (error) {
@@ -1169,6 +1205,24 @@
     }
   }
 
+  // The server's list wins unless a change of ours is still queued. A list kept
+  // in this browser before the table existed is sent up once the table is there.
+  async function pullNextStops() {
+    const userId = state.user?.id;
+    if (!userId) return;
+    try {
+      const { data, error } = await client.from('next_stops').select('places').eq('user_id', userId).maybeSingle();
+      if (error) throw error;
+      if (outboxForCurrentUser().some(op => op.op === 'next:set')) return;
+      const local = myNextStops();
+      if (!data && local.length) { queue({ op:'next:set', userId, payload:{ places:local } }); return; }
+      const list = cleanNext(data?.places || []);
+      nextStops.set(userId, list);
+      cacheNext(userId, list);
+    } catch (error) {
+      console.warn('next stops unavailable', error);
+    }
+  }
   async function flush() {
     if (flushing || state.mode !== 'cloud' || !client || !state.user || !navigator.onLine) return;
     const mine = outboxForCurrentUser();
@@ -1209,6 +1263,12 @@
             lat:op.payload.lat, lon:op.payload.lon, updated_at:new Date().toISOString()
           }, { onConflict:'id' });
           if (error) throw error;
+        } else if (op.op === 'next:set') {
+          const { error } = await client.from('next_stops').upsert({
+            user_id:op.userId, places:cleanNext(op.payload.places), updated_at:new Date().toISOString()
+          }, { onConflict:'user_id' });
+          if (error && !nextTableMissing(error)) throw error;
+          if (error) console.warn('next stops stay in this browser until the next_stops migration runs', error);
         } else if (op.op === 'city:delete') {
           const { error } = await client.from('custom_cities').delete().eq('id', op.payload.id).eq('user_id', op.userId);
           if (error) throw error;
@@ -1289,6 +1349,22 @@
       return { ok:true };
     }
     queue({ op:'stamp:delete', userId:state.user.id, payload:{ id, placeKey, month } });
+    flush();
+    return { queued:true };
+  };
+  api.setNextStops = async list => {
+    if (!state.user) return { ok:false };
+    const clean = cleanNext(list);
+    const userId = state.user.id;
+    nextStops.set(userId, clean);
+    cacheNext(userId, clean);
+    emit('next', clean.slice());
+    if (state.mode === 'demo') {
+      demoWriteGuarded(store => { store.next = { ...(store.next || {}), [userId]:clean }; });
+      return { ok:true };
+    }
+    if (state.mode !== 'cloud') return { local:true };
+    queue({ op:'next:set', userId, payload:{ places:clean } });
     flush();
     return { queued:true };
   };
