@@ -107,14 +107,17 @@ a{color:inherit}
 .country-imprint{pointer-events:none;opacity:.87}.country-imprint[data-family] .imprint-outer{stroke:var(--ng-white)}
 .country-imprint .imprint-outer{fill:none;stroke:var(--ng-red-dark);stroke-width:1.4;stroke-dasharray:2.4 1.4;vector-effect:non-scaling-stroke}.country-imprint .imprint-inner{fill:none;stroke:#ffffff;stroke-width:1;vector-effect:non-scaling-stroke}.country-imprint .imprint-dot{fill:#ffffff}
 .map-point{cursor:pointer}.map-point .point-hit{fill:transparent}
-.map-point[data-family] .point-halo{fill:color-mix(in srgb,var(--family-tint) 14%,transparent)}
+.map-point[data-family] .point-halo{fill:transparent}
+.map-point.done[data-family] .point-halo{fill:color-mix(in srgb,var(--family-tint) 14%,transparent)}
 /* A city pin prints its tone as a solid dot, so neighbouring cities never
    look alike; the ring keeps the shape readable on any tint. */
-.map-point[data-family] .point-outer{fill:color-mix(in srgb,var(--family-tint) 50%,var(--ng-white));stroke:var(--family-deep)}
-.map-point[data-family][data-tone="1"] .point-outer{fill:color-mix(in srgb,var(--family-tint) 66%,var(--ng-white))}
-.map-point[data-family][data-tone="2"] .point-outer{fill:color-mix(in srgb,var(--family-tint) 84%,var(--ng-white))}
-.map-point[data-family][data-tone="3"] .point-outer{fill:var(--family-deep)}
-.map-point[data-family] .point-center{fill:var(--ng-white)}
+.map-point[data-family] .point-outer{fill:var(--ng-white);stroke:var(--ng-muted)}
+.map-point[data-family] .point-center{fill:var(--ng-muted)}
+.map-point.done[data-family] .point-outer{fill:color-mix(in srgb,var(--family-tint) 50%,var(--ng-white))}
+.map-point.done[data-family][data-tone="1"] .point-outer{fill:color-mix(in srgb,var(--family-tint) 66%,var(--ng-white))}
+.map-point.done[data-family][data-tone="2"] .point-outer{fill:color-mix(in srgb,var(--family-tint) 84%,var(--ng-white))}
+.map-point.done[data-family][data-tone="3"] .point-outer{fill:var(--family-deep)}
+.map-point.done[data-family] .point-center{fill:var(--ng-white)}
 .map-point.done[data-family] .point-outer{stroke:var(--ng-white);stroke-width:2.2}
 .map-point.selected[data-family]:not(.done) .point-outer{stroke:var(--family-ink);stroke-width:2.6}
 .map-point.selected.done[data-family] .point-outer{fill:var(--family-ink);stroke:var(--ng-white);stroke-width:2.6}
@@ -221,8 +224,8 @@ a{color:inherit}
 .item-status{display:grid;place-items:center;flex:none;margin-left:auto;width:22px;height:22px;border:1px solid var(--ng-line);color:var(--ng-muted);border-radius:50%;font-size:10px;line-height:1;transform:rotate(-12deg)}
 .place-item.done .item-status{border:2px solid var(--rust);color:var(--rust);font-weight:700;box-shadow:inset 0 0 0 2px #ffffff}
 .place-item.done .item-info strong{color:var(--rust-dark)}
-.item-tone{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px;background:color-mix(in srgb,var(--family-tint,var(--ng-muted)) var(--tile-swatch,34%),var(--ng-white));opacity:.55}
-.place-item.done .item-tone{opacity:1}
+.item-tone{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:1px;box-sizing:border-box;border:1px solid var(--ng-line-strong,#c9c6bc);background:var(--ng-white)}
+.place-item.done .item-tone{border-color:transparent;background:color-mix(in srgb,var(--family-tint,var(--ng-muted)) var(--tile-swatch,34%),var(--ng-white))}
 .place-heading[data-family] .place-name-line:before{content:"";display:inline-block;width:10px;height:10px;margin-right:9px;border-radius:2px;vertical-align:2px;background:color-mix(in srgb,var(--family-tint) var(--tile-swatch),var(--ng-white))}
 .empty-results{grid-column:1/-1;padding:34px 8px;text-align:center;color:var(--ng-muted);font-size:12px}.empty-results strong{display:block;font:22px/1.5 var(--serif);color:var(--ng-ink-soft);margin-bottom:6px}
 .directory-bottom{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:12px;padding-top:15px;min-height:42px}
@@ -297,16 +300,13 @@ a{color:inherit}
 .map-us-state.selected{fill:var(--ng-navy-soft);stroke:var(--ng-navy);stroke-width:2}
 .map-us-state.selected.done{fill:var(--ng-red);stroke:#ffffff}
 
-/* Japan parks layer: prefecture fills grouped into the nine regions, with a
-   heavier seam where those regions meet on land. Not stamp targets. */
+/* Japan layer: the 47 prefectures are stamp targets like the U.S. states,
+   with a heavier seam where the nine regions meet on land. */
 .map-jp-layer{display:none}
 .map-jp-layer.active{display:block}
-.map-jp-prefecture{fill:var(--ng-paper);stroke:rgba(18,49,75,.42);stroke-width:.85;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:default;transition:fill .16s,stroke .16s}
-.map-jp-prefecture[data-tone="0"]{fill:color-mix(in srgb,var(--ng-red) 8%,var(--ng-paper))}
-.map-jp-prefecture[data-tone="1"]{fill:color-mix(in srgb,var(--ng-red) 18%,var(--ng-paper))}
-.map-jp-prefecture[data-tone="2"]{fill:color-mix(in srgb,var(--ng-red) 30%,var(--ng-paper))}
-.map-jp-prefecture[data-tone="3"]{fill:color-mix(in srgb,var(--ng-red) 46%,var(--ng-paper))}
-.map-jp-prefecture.region-hot{fill:color-mix(in srgb,var(--ng-red) 36%,var(--ng-paper));stroke:var(--ng-red);stroke-width:1.15}
+.map-jp-prefecture{fill:var(--ng-white);stroke:rgba(18,49,75,.42);stroke-width:.85;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:default;pointer-events:none;transition:fill .16s,stroke .16s,opacity .16s}
+.map-jp-prefecture.selectable{pointer-events:all;cursor:pointer}
+.map-jp-prefecture.outside{opacity:.35}
 .map-jp-prefecture.hot{stroke:var(--ng-navy);stroke-width:1.8}
 .map-jp-region{fill:none;stroke:var(--ng-navy);stroke-width:1.75;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 .map-jp-region.region-hot{stroke:var(--ng-red);stroke-width:2.25}
@@ -318,22 +318,22 @@ a{color:inherit}
 [data-family="americas"]{--family-tint:#3f7d5c;--family-deep:#2c5a41;--family-ink:#173426}
 [data-family="oceania"]{--family-tint:#7b5fa0;--family-deep:#5a4179;--family-ink:#33254a}
 [data-family="ocean"]{--family-tint:#98a099;--family-deep:#6d746e;--family-ink:#424742}
-/* Four steps of one hue. Land stays pale until it is stamped, then the same
-   step prints solid, so the four-colour pattern survives stamping. */
+/* Four steps of one hue. Land stays blank until it is stamped; only then does
+   a shape print its step solid, so neighbouring stamps still differ. */
 [data-family],[data-tone]{--tile-light:28%;--tile-solid:75%;--tile-swatch:42%}
 [data-tone="1"]{--tile-light:42%;--tile-solid:85%;--tile-swatch:62%}
 [data-tone="2"]{--tile-light:56%;--tile-solid:93%;--tile-swatch:80%}
 [data-tone="3"]{--tile-light:70%;--tile-solid:100%;--tile-swatch:100%}
-.map-country[data-family],.map-us-state[data-family]{
-  fill:color-mix(in srgb,var(--family-tint) var(--tile-light),var(--ng-white));
-  stroke:var(--ng-white);stroke-width:.7}
-.map-country.done[data-family],.map-us-state.done[data-family]{
+.map-country[data-family],.map-us-state[data-family],.map-jp-prefecture[data-family]{
+  fill:var(--ng-white);
+  stroke:var(--ng-line-strong,#c9c6bc);stroke-width:.7}
+.map-country.done[data-family],.map-us-state.done[data-family],.map-jp-prefecture.done[data-family]{
   fill:color-mix(in srgb,var(--family-tint) var(--tile-solid),var(--ng-white));
   stroke:var(--ng-white);stroke-width:1}
-.map-country.selectable[data-family]:hover,.map-us-state.selectable[data-family]:hover{fill:color-mix(in srgb,var(--family-tint) 24%,var(--ng-white))}
-.map-country.done[data-family]:hover,.map-us-state.done[data-family]:hover,
-.map-country.selected.done[data-family],.map-us-state.selected.done[data-family]{fill:var(--family-deep)}
-.map-country.selected[data-family]:not(.done),.map-us-state.selected[data-family]:not(.done){fill:var(--ng-navy-soft);stroke:var(--ng-navy)}
+.map-country.selectable[data-family]:hover,.map-us-state.selectable[data-family]:hover,.map-jp-prefecture.selectable[data-family]:hover{fill:color-mix(in srgb,var(--family-tint) 14%,var(--ng-white))}
+.map-country.done[data-family]:hover,.map-us-state.done[data-family]:hover,.map-jp-prefecture.done[data-family]:hover,
+.map-country.selected.done[data-family],.map-us-state.selected.done[data-family],.map-jp-prefecture.selected.done[data-family]{fill:var(--family-deep)}
+.map-country.selected[data-family]:not(.done),.map-us-state.selected[data-family]:not(.done),.map-jp-prefecture.selected[data-family]:not(.done){fill:var(--ng-navy-soft);stroke:var(--ng-navy)}
 
 .board-heading-right{display:flex;align-items:center;gap:14px}.collection-total{font-size:10px;color:var(--ng-muted);white-space:nowrap}.collection-total b{font:700 14px var(--serif);color:var(--rust);margin:0 3px}
 @media(max-width:600px){.board-heading-right{gap:8px}.collection-total{font-size:9px}.collection-total b{font-size:12px}}

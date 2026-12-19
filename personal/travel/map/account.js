@@ -559,6 +559,11 @@
   // ---------- auth ----------
   // Anyone can open the page source, so failures are answered in plain
   // language. Setup steps, keys and file paths stay in the repo, never here.
+  // A browser reports an offline device and an unreachable sign-in service
+  // with the same fetch error; only the first is the traveller's network.
+  function unreachableText() {
+    return navigator.onLine === false ? '網路連線似乎有問題，請檢查網路後再試。' : '登入服務目前連不上，請稍後再試。';
+  }
   function signInErrorText(error) {
     const text = `${error?.message || error || ''} ${error?.code || ''}`;
     if (/invalid login credentials|invalid_credentials/i.test(text)) return '電子郵件或個人密碼不正確。';
@@ -580,9 +585,7 @@
     if (/does not exist|42P01|schema cache|PGRST202|function.*not found/i.test(text)) {
       return '登入服務暫時無法使用，請稍後再試。';
     }
-    if (/failed to fetch|networkerror|load failed|err_name_not_resolved/i.test(text)) {
-      return '網路連線似乎有問題，請檢查網路後再試。';
-    }
+    if (/failed to fetch|networkerror|load failed|err_name_not_resolved/i.test(text)) return unreachableText();
     return '登入失敗，請稍後再試。';
   }
   function codeErrorText(reason) {
@@ -691,7 +694,7 @@
         if (enabled !== true) {
           return { ok:false, reason:enabled === false
             ? '目前還不能建立帳號，請聯絡網站擁有者。'
-            : '網路連線似乎有問題，請檢查網路後再試。' };
+            : unreachableText() };
         }
       }
       // Check the invite before any mail is sent, so the confirmation link

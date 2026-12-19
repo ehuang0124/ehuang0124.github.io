@@ -38,7 +38,7 @@
       {id:'all',label:'全部北美'}, {id:'us',label:'美國'}, {id:'ca',label:'加拿大'},
       {id:'na-us-pnw',label:'太平洋西北'}, {id:'na-us-california',label:'加州'}, {id:'na-us-southwest',label:'西南沙漠'}, {id:'na-us-rockies',label:'洛磯山脈'}, {id:'na-us-plains',label:'大平原'}, {id:'na-us-midwest',label:'中西部・五大湖'}, {id:'na-us-south',label:'德州與南方'}, {id:'na-us-southeast',label:'東南沿岸'}, {id:'na-us-midatlantic',label:'中大西洋'}, {id:'na-us-newengland',label:'新英格蘭'}, {id:'na-us-alaska',label:'阿拉斯加'}, {id:'na-us-hawaii',label:'夏威夷'}, {id:'na-us-territories',label:'美國屬地'}
     ], initial:'yell' },
-    jp: { title:'日本國家公園', map:'04 / JAPAN', regions:[{id:'all',label:'全部'},{id:'hokkaido',label:'北海道'},{id:'tohoku',label:'東北'},{id:'kanto',label:'關東・甲信越'},{id:'chubu',label:'中部山岳'},{id:'west',label:'近畿・中國・四國'},{id:'kyushu',label:'九州'},{id:'islands',label:'南方離島'}], initial:'fuji' },
+    jp: { title:'日本都道府縣與國家公園', map:'04 / JAPAN', regions:[{id:'all',label:'全部'},{id:'hokkaido',label:'北海道'},{id:'tohoku',label:'東北'},{id:'kanto',label:'關東・甲信越'},{id:'chubu',label:'中部山岳'},{id:'west',label:'近畿・中國・四國'},{id:'kyushu',label:'九州'},{id:'islands',label:'南方離島'}], initial:'fuji' },
     okinawa: { title:'沖繩專區', map:'05 / OKINAWA ISLANDS', regions:[{id:'all',label:'全部沖繩'}, ...Object.entries(okinawa.regions).map(([id, area]) => ({id, label:area.zh}))], initial:'churaumi' }
   };
   const WORLD_AREA = { AS:[24,-15,179,78], EU:[-25,29,50,75], AF:[-25,-37,54,38], NA:[-170,0,-50,83], SA:[-85,-56,-30,14], OC:[94,-52,180,16], AN:[68,-58,82,-49] };
@@ -131,6 +131,12 @@
   }
   function slug(text) { return text.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 
+  // Prefecture → travel chip. 甲信越 (Niigata, Yamanashi, Nagano) shares the
+  // 關東 chip and Mie sits with 近畿, as the parks there already do.
+  const JP_PREF_CHIP = { hokkaido:'hokkaido', tohoku:'tohoku', kanto:'kanto', chubu:'chubu', kinki:'west', chugoku:'west', shikoku:'west', kyushu:'kyushu', okinawa:'islands' };
+  const JP_KOSHINETSU = new Set(['15', '19', '20']);
+  function jpPrefArea(pref) { return JP_KOSHINETSU.has(pref.code) ? 'kanto' : JP_PREF_CHIP[pref.region] || 'west'; }
+  function jpAdminName(id) { return japanAdmin.regions.find(item => item.id === id)?.zh || ''; }
   const catalogue = {
     countries: world.countries.map(c => ({ ...c, category:'countries', key:`countries:${c.id}`, lat:null, lon:null })),
     cities: source.cities.map(city => {
@@ -144,12 +150,22 @@
       ...stateSource.map(state => ({ ...state, region:`na-us-${state.region}`, nation:'US', category:'na', key:`us:${state.id}`, where:state.abbr, isState:true })),
       ...source.ca.map(([id,en,zh,,where,lat,lon]) => ({ id,en,zh,region:'na-ca',where,lat,lon,nation:'CA',category:'na',key:`ca:${id}`,...point(lat,lon) }))
     ],
-    jp: source.jp.map(([id,en,zh,region,where,lat,lon]) => ({ id,en,zh,region,where,lat,lon,category:'jp',key:`jp:${id}`,...point(lat,lon) })),
+    jp: [
+      ...source.jp.map(([id,en,zh,region,where,lat,lon]) => ({ id,en,zh,region,where,lat,lon,category:'jp',key:`jp:${id}`,...point(lat,lon) })),
+      // The 47 prefectures are stamp destinations too, drawn as shapes like the
+      // U.S. states. They sit in the same travel chips as the parks around them.
+      ...japanAdmin.prefectures.map(pref => ({
+        id:pref.id, en:pref.en, zh:pref.zh, prefCode:pref.code, adminRegion:pref.region,
+        region:jpPrefArea(pref), where:jpAdminName(pref.region), x:pref.x, y:pref.y, bbox:pref.bbox, d:pref.d,
+        nation:'JP', category:'jp', key:`jppref:${pref.code}`, isPref:true
+      }))
+    ],
     okinawa: okinawa.places.map(p => ({ ...p, en:p.ja, where:p.city, lon:p.lng, nation:'JP', category:'okinawa', key:`okinawa:${p.id}`, ...point(p.lat,p.lng) }))
   };
   // Stable, collision-free catalogue serials make every saved destination—including
   // every park and custom city—receive a visibly distinct engraved cartouche.
-  const placeSerial = new Map(CATEGORY_ORDER.flatMap(cat => catalogue[cat]).map((place, index) => [place.key, index + 1]));
+  const serialOrder = CATEGORY_ORDER.flatMap(cat => catalogue[cat]);
+  const placeSerial = new Map([...serialOrder.filter(place => !place.isPref), ...serialOrder.filter(place => place.isPref)].map((place, index) => [place.key, index + 1]));
   const countryById = new Map(catalogue.countries.map(place => [place.id,place]));
   const usStateNames = new Map(stateSource.map(state => [state.abbr,state.zh]));
   usStateNames.set('AS','美屬薩摩亞');
@@ -240,9 +256,12 @@
       countries:world.countries,
       states:stateSource,
       cities:catalogue.cities.filter(place => !place.custom).map(point),
-      markers:[...catalogue.na, ...catalogue.jp, ...catalogue.okinawa].filter(place => !place.custom).map(point)
+      markers:[...catalogue.na, ...catalogue.jp, ...catalogue.okinawa].filter(place => !place.custom && !place.isPref).map(point)
     });
     for (const [key, colour] of solved) colours.set(key, colour);
+    // Prefectures keep the four-tone order jp-admin.js solved from their borders.
+    const asia = palette.hue('AS');
+    for (const place of catalogue.jp) if (place.isPref) colours.set(place.key, { family:asia, hue:asia, tone:japanAdmin.prefectures.find(pref => pref.id === place.id).tone });
   }
   // A custom city takes the tone that is missing from the pins beside it.
   function colourCustom(city) {
@@ -329,7 +348,11 @@
     for (const key of Object.keys(map)) map[key] = [...map[key]].sort();
     return map;
   }
-  function sortedPlaces(cat) { return [...catalogue[cat]].sort((a,b) => collator.compare(a.zh,b.zh) || collator.compare(a.en,b.en)); }
+  function sortedPlaces(cat) {
+    return [...catalogue[cat]].sort((a,b) => Number(Boolean(b.isPref)) - Number(Boolean(a.isPref))
+      || (a.isPref && b.isPref ? a.prefCode.localeCompare(b.prefCode) : 0)
+      || collator.compare(a.zh,b.zh) || collator.compare(a.en,b.en));
+  }
 
   const svg = $('#map-svg');
   const surface = $('#map-surface');
@@ -406,15 +429,16 @@
     $('#board-title').textContent = spec.title;
     $('#map-caption').textContent = spec.map;
     $('#add-city').hidden = category !== 'cities';
-    const mapAction = category === 'countries' ? '點選國家' : category === 'cities' ? '點選城市標記' : category === 'na' ? '點選州界或公園標記' : category === 'okinawa' ? '點選沖繩地點標記' : '點選國家公園標記';
+    const mapAction = category === 'countries' ? '點選國家' : category === 'cities' ? '點選城市標記' : category === 'na' ? '點選州界或公園標記' : category === 'okinawa' ? '點選沖繩地點標記' : '點選都道府縣或國家公園標記';
     svg.setAttribute('aria-label', category === 'jp'
-      ? `${spec.title}互動地圖，含地方分區與都道府縣界。${mapAction}，或搜尋目的地清單。`
+      ? `${spec.title}互動地圖，含地方分區與都道府縣。${mapAction}，或搜尋目的地清單。`
       : `${spec.title}互動地圖。${mapAction}，或搜尋目的地清單。`);
     updateCounters();
     document.dispatchEvent(new CustomEvent('atlas:categorychange', { detail: { category } }));
   }
   function areaLabel(place) {
     if (place.isState) return `美國州 · ${place.abbr} · 首府 ${place.capital}`;
+    if (place.isPref) return `日本都道府縣 · ${place.where}`;
     if (place.category === 'countries') return `${REGION_NAMES[place.region] || '其他地區'} · 國家與地區`;
     if (place.category === 'cities') return `${REGION_NAMES[place.region] || '世界'} · ${place.country}${place.approximate ? ' · 位置近似' : ''}`;
     if (place.category === 'okinawa') return `沖繩 · ${okinawa.regions[place.region].zh} · ${place.city}`;
@@ -783,7 +807,7 @@
     svg.querySelectorAll('.is-peek').forEach(element => element.classList.remove('is-peek'));
     const place = catalogue[category].find(item => item.id === id);
     if (!place) return;
-    const target = svg.querySelector(`.map-country[data-id="${cssId(id)}"],.map-us-state[data-id="${cssId(id)}"],.map-point[data-id="${cssId(id)}"]`);
+    const target = svg.querySelector(`.map-country[data-id="${cssId(id)}"],.map-us-state[data-id="${cssId(id)}"],.map-jp-prefecture[data-id="${cssId(id)}"],.map-point[data-id="${cssId(id)}"]`);
     if (target) target.classList.add('is-peek');
     const marginX = view.w * .08, marginY = view.h * .08;
     if (place.x < view.x + marginX || place.x > view.x + view.w - marginX || place.y < view.y + marginY || place.y > view.y + view.h - marginY) {
@@ -848,7 +872,7 @@
       const width = Math.min(270,Math.max(86,x2-x1+22,(y2-y1+20)*mapRatio()));
       setView(viewAround(place.x,place.y,width));
     } else if (place.isState && place.abbr === 'AK') setView(viewAround(place.x,place.y,190));
-    else if (place.isState) setView(viewFromBounds(place.bbox,8,34));
+    else if (place.isState || place.isPref) setView(viewFromBounds(place.bbox,8,34));
     else setView(viewAround(place.x,place.y,category === 'cities' ? 140 : category === 'jp' ? 45 : 83));
   }
   function resetView() { setView(defaultView()); }
@@ -891,42 +915,36 @@
     }
     if (selectedPlace()?.isState) stateLayer.append(statePaths.get(selectedPlace().id));
   }
-  // Prefectures and the nine conventional regions are geography for the Japan
-  // parks layer, not stamp destinations. Travel chips above the index stay a
-  // separate grouping and must not be read as these borders.
+  // Prefectures are stamp destinations of the Japan layer, drawn under the
+  // park markers; the nine conventional regions are only seams between them.
+  // Travel chips above the index stay a separate grouping.
   const jpRegionById = new Map(japanAdmin.regions.map(region => [region.id, region]));
-  const jpPrefById = new Map(japanAdmin.prefectures.map(pref => [pref.id, pref]));
+  const jpPrefPlaces = new Map(catalogue.jp.filter(place => place.isPref).map(place => [place.id, place]));
   const jpPrefPaths = new Map();
   const jpRegionPaths = new Map();
-  function japanAdminLabel(pref) {
-    return `${pref.zh} · ${jpRegionById.get(pref.region).zh}`;
-  }
   function highlightJapanRegion(regionId, prefId) {
-    for (const path of jpPrefPaths.values()) {
-      const match = path.dataset.adminRegion === regionId;
-      path.classList.toggle('region-hot', match);
-      path.classList.toggle('hot', match && path.dataset.id === prefId);
-    }
+    for (const path of jpPrefPaths.values()) path.classList.toggle('hot', path.dataset.id === prefId);
     for (const path of jpRegionPaths.values()) path.classList.toggle('region-hot', path.dataset.adminRegion === regionId);
   }
   function clearJapanRegion() {
-    for (const path of jpPrefPaths.values()) path.classList.remove('region-hot', 'hot');
+    for (const path of jpPrefPaths.values()) path.classList.remove('hot');
     for (const path of jpRegionPaths.values()) path.classList.remove('region-hot');
   }
-  function showJapanAdmin(pref, event) {
-    highlightJapanRegion(pref.region, pref.id);
-    showTooltip({ category:'jp' }, event, japanAdminLabel(pref));
+  function showJapanAdmin(place, event) {
+    highlightJapanRegion(place.adminRegion, place.id);
+    showTooltip(place, event);
   }
   japanAdmin.prefectures.forEach(pref => {
+    const place = jpPrefPlaces.get(pref.id);
     const path = makeSvg('path', {
       d:pref.d,
       class:'map-jp-prefecture',
       'data-id':pref.id,
-      'data-admin-region':pref.region,
-      'data-tone':String(pref.tone)
+      'data-admin-region':pref.region
     });
-    path.addEventListener('pointerenter', event => showJapanAdmin(pref, event));
-    path.addEventListener('pointermove', event => showJapanAdmin(pref, event));
+    paint(path, place);
+    path.addEventListener('pointerenter', event => showJapanAdmin(place, event));
+    path.addEventListener('pointermove', event => showJapanAdmin(place, event));
     path.addEventListener('pointerleave', event => {
       const next = event.relatedTarget;
       if (next && next.closest && next.closest('.map-jp-prefecture')) return;
@@ -948,6 +966,15 @@
     jpPrefLayer.classList.toggle('active', show);
     jpRegionLayer.classList.toggle('active', show);
     countryPaths.get('392')?.classList.toggle('covered', show);
+    for (const [id, path] of jpPrefPaths) {
+      const place = jpPrefPlaces.get(id);
+      const allowed = show && matchesRegion(place) && (!visitedOnly || isStamped(place));
+      path.classList.toggle('selectable', allowed);
+      path.classList.toggle('outside', show && !allowed);
+      path.classList.toggle('done', show && isStamped(place));
+      path.classList.toggle('selected', show && selectedPlace()?.id === id);
+    }
+    if (show && selectedPlace()?.isPref) jpPrefLayer.append(jpPrefPaths.get(selectedPlace().id));
     if (!show && was) {
       clearJapanRegion();
       hideTooltip();
@@ -1005,15 +1032,15 @@
       }
     } else {
       // State outlines are selectable shapes, but deserve the same owner seal.
-      if (category === 'na') {
-        for (const place of catalogue.na.filter(p => p.isState && matchesRegion(p) && isStamped(p))) {
+      if (category === 'na' || category === 'jp') {
+        for (const place of catalogue[category].filter(p => (p.isState || p.isPref) && matchesRegion(p) && isStamped(p))) {
           const mark = makeSvg('g', {class:'state-imprint', 'data-place-key':place.key, 'aria-hidden':'true'});
           paint(mark, place);
           appendMapSeals(mark, place, scale);
           fragment.append(mark);
         }
       }
-      const points = catalogue[category].filter(place => !place.isState && matchesRegion(place) && (!visitedOnly || isStamped(place)));
+      const points = catalogue[category].filter(place => !place.isState && !place.isPref && matchesRegion(place) && (!visitedOnly || isStamped(place)));
       points.sort((a,b) => Number(a.id === selectedPlace().id) - Number(b.id === selectedPlace().id));
       const radius = 4.5 / scale;
       for (const place of points) {
@@ -1490,13 +1517,7 @@
   }
   svg.addEventListener('click',event => {
     if (suppressClick) { suppressClick = false; return; }
-    const admin = event.target.closest('.map-jp-prefecture');
-    if (admin && category === 'jp') {
-      const pref = jpPrefById.get(admin.dataset.id);
-      if (pref) showJapanAdmin(pref, event);
-      return;
-    }
-    const target = event.target.closest('.map-point,.country-hit,.map-country.selectable,.map-us-state.selectable');
+    const target = event.target.closest('.map-point,.country-hit,.map-country.selectable,.map-us-state.selectable,.map-jp-prefecture.selectable');
     if (!target) return;
     const id = target.dataset.id;
     if (!id) return;
@@ -1773,7 +1794,7 @@
     if (!reducedMotion()) navigator.vibrate?.(12);
     // The freshly coloured shape behind the sheet gives a short ink flash.
     const id = selectedPlace()?.id;
-    const shape = id && svg.querySelector(`.map-country[data-id="${cssId(id)}"],.map-us-state[data-id="${cssId(id)}"],.map-point[data-id="${cssId(id)}"]`);
+    const shape = id && svg.querySelector(`.map-country[data-id="${cssId(id)}"],.map-us-state[data-id="${cssId(id)}"],.map-jp-prefecture[data-id="${cssId(id)}"],.map-point[data-id="${cssId(id)}"]`);
     if (shape) {
       shape.classList.remove('ink-flash');
       void shape.getBoundingClientRect();

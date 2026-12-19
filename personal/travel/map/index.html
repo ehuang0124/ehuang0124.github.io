@@ -30,7 +30,6 @@
   <script src="./jp-admin.js" defer></script>
   <script src="./stamp-art.js" defer></script>
   <script src="./app.js" defer></script>
-  <script src="/personal/travel/navigation.js" defer></script>
 </head>
 <body class="ng-body" data-atlas-theme="countries">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -48,27 +47,18 @@
   <nav class="crumbs" aria-label="Breadcrumb">
     <ol>
       <li><a href="/">Eva Huang</a></li>
-      <li><a href="/personal/travel/">Travel</a></li>
       <li aria-current="page">Stamp Atlas</li>
     </ol>
   </nav>
 
   <div class="shell">
     <header class="site-header">
-      <a class="brand" href="/personal/travel/"><span class="ng-brand-mark" aria-hidden="true">旅</span><span class="brand-txt"><b>世界蓋章地圖</b><span>Eva Huang · Travel Atlas</span></span></a>
-      <nav class="site-nav" id="site-nav" aria-label="主要導覽">
-        <a href="/personal/travel/">旅行首頁</a>
-        <a href="/personal/travel/east-japan/">東海道</a>
-        <a href="/personal/travel/kyushu/">九州</a>
-        <a href="/personal/travel/okinawa/">沖繩</a>
-        <a href="/personal/travel/map/" aria-current="page">世界蓋章</a>
-      </nav>
+      <a class="brand" href="./"><span class="ng-brand-mark" aria-hidden="true">旅</span><span class="brand-txt"><b>世界蓋章地圖</b><span>Eva Huang · Travel Atlas</span></span></a>
       <div class="site-actions">
         <div class="account-chip" id="account-chip">
           <button type="button" id="sign-in" class="account-signin">登入</button>
           <div class="account-card" id="account-card" hidden><button type="button" id="account-menu-button" class="account-trigger" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu"><img id="account-avatar" alt="" width="26" height="26" hidden><span class="account-name" id="account-name"></span></button><div class="account-menu" id="account-menu" hidden role="group" aria-labelledby="account-summary-name"><div class="account-summary"><strong id="account-summary-name"></strong><span id="account-summary-email"></span></div><dl class="account-glance"><div><dt>同步</dt><dd id="account-menu-status" role="status" aria-live="polite"></dd></div><div><dt>足跡</dt><dd id="account-footprint"></dd></div></dl><label class="account-menu-toggle demo-switch" id="demo-switch" hidden>示範身分 <select id="demo-user"></select></label><a class="account-profile-link" id="account-profile-link" href="./profile/">個人資料與設定 <span aria-hidden="true">→</span></a><button type="button" id="sign-out">登出</button></div></div>
         </div>
-        <button class="site-menu-toggle travel-menu-toggle" id="site-menu-toggle" type="button" aria-haspopup="dialog" aria-controls="travel-menu" aria-expanded="false"><span>MENU</span><i aria-hidden="true"></i></button>
       </div>
     </header>
     <nav class="atlas-collections" aria-label="旅行收藏主題">
@@ -78,7 +68,7 @@
           <button type="button" class="collection-pill" data-category="countries" role="tab" aria-selected="true" id="pill-countries"><span class="pill-num">01</span><span class="pill-name"><strong>世界國家</strong><small>THE WHOLE WORLD</small></span><span class="pill-count" id="pill-count-countries">0 / —</span></button>
           <button type="button" class="collection-pill" data-category="cities" role="tab" aria-selected="false" id="pill-cities"><span class="pill-num">02</span><span class="pill-name"><strong>世界主要城市</strong><small>CITIES OF THE WORLD</small></span><span class="pill-count" id="pill-count-cities">0 / —</span></button>
           <button type="button" class="collection-pill" data-category="na" role="tab" aria-selected="false" id="pill-na"><span class="pill-num">03</span><span class="pill-name"><strong>北美區</strong><small>NORTH AMERICA</small></span><span class="pill-count" id="pill-count-na">0 / —</span></button>
-          <button type="button" class="collection-pill" data-category="jp" role="tab" aria-selected="false" id="pill-jp"><span class="pill-num">04</span><span class="pill-name"><strong>日本國家公園</strong><small>JAPAN NATIONAL PARKS</small></span><span class="pill-count" id="pill-count-jp">0 / —</span></button>
+          <button type="button" class="collection-pill" data-category="jp" role="tab" aria-selected="false" id="pill-jp"><span class="pill-num">04</span><span class="pill-name"><strong>日本都道府縣與國家公園</strong><small>JAPAN PREFECTURES &amp; PARKS</small></span><span class="pill-count" id="pill-count-jp">0 / —</span></button>
           <button type="button" class="collection-pill" data-category="okinawa" role="tab" aria-selected="false" id="pill-okinawa"><span class="pill-num">05</span><span class="pill-name"><strong>沖繩專區</strong><small>OKINAWA ISLANDS</small></span><span class="pill-count" id="pill-count-okinawa">0 / —</span></button>
         </div>
       </div>
@@ -173,7 +163,7 @@
       <section class="backup" aria-labelledby="backup-title"><div class="backup-copy"><h2 id="backup-title">旅行紀錄備份</h2></div><div class="backup-actions"><button type="button" id="export-stamps">↓ 匯出戳章</button><label for="import-stamps" class="import-label">↑ 匯入備份</label><input id="import-stamps" class="sr-only" type="file" accept=".json,application/json" aria-label="選擇戳章備份 JSON 檔案"></div></section>
       <p id="backup-feedback" class="backup-feedback" role="status" aria-live="polite"></p>
     </main>
-    <footer class="footer"><span>© 2026 EVA HUANG</span><a href="./specimen.html">戳章圖稿索引 ↗</a><a href="/personal/travel/">← 回旅行地圖首頁</a></footer>
+    <footer class="footer"><span>© 2026 EVA HUANG</span><a href="./specimen.html">戳章圖稿索引 ↗</a></footer>
   </div>
 
   <button type="button" class="map-open" id="map-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>打開全部地圖</button>
@@ -193,7 +183,7 @@
         <button type="button" class="collection-choice" id="tab-countries" data-category="countries"><span class="choice-number">01</span><span class="choice-name"><strong>世界國家</strong><small>THE WHOLE WORLD</small></span><span class="tab-count" id="tab-count-countries">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
         <button type="button" class="collection-choice" id="tab-cities" data-category="cities"><span class="choice-number">02</span><span class="choice-name"><strong>世界主要城市</strong><small>CITIES OF THE WORLD</small></span><span class="tab-count" id="tab-count-cities">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
         <button type="button" class="collection-choice" id="tab-na" data-category="na"><span class="choice-number">03</span><span class="choice-name"><strong>北美區</strong><small>NORTH AMERICA</small></span><span class="tab-count" id="tab-count-na">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
-        <button type="button" class="collection-choice" id="tab-jp" data-category="jp"><span class="choice-number">04</span><span class="choice-name"><strong>日本國家公園</strong><small>JAPAN NATIONAL PARKS</small></span><span class="tab-count" id="tab-count-jp">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
+        <button type="button" class="collection-choice" id="tab-jp" data-category="jp"><span class="choice-number">04</span><span class="choice-name"><strong>日本都道府縣與國家公園</strong><small>JAPAN PREFECTURES &amp; PARKS</small></span><span class="tab-count" id="tab-count-jp">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
         <button type="button" class="collection-choice" id="tab-okinawa" data-category="okinawa"><span class="choice-number">05</span><span class="choice-name"><strong>沖繩專區</strong><small>OKINAWA ISLANDS</small></span><span class="tab-count" id="tab-count-okinawa">0 / —</span><span class="choice-arrow" aria-hidden="true">↗</span></button>
       </nav>
     </div>
