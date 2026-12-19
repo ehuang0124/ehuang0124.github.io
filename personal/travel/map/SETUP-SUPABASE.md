@@ -2,6 +2,10 @@
 
 目標：`https://ehuang0124.github.io/personal/travel/map/` 右上角出現「帳號登入」。使用個人電子郵件與密碼登入後就能蓋章；邀請碼只在建立帳號時使用；訪客看得到全部戳章但不能改。每次登入都會寫進 Supabase，你可以看到是誰、什麼時候、用什麼裝置登入。
 
+**既有專案升級（2026-12-19）：** 到 **SQL Editor** 貼上
+[`20261219_month_unknown.sql`](supabase/migrations/20261219_month_unknown.sql) → **Run**（可重複執行，不會動到既有戳章）。
+套用後才能同步「不記得月份」（只有年份）的戳章；沒套用前其他戳章照常，只是只有年份的那枚會同步失敗。
+
 **既有專案升級（2026-11-09）：** 到 **SQL Editor** 貼上
 [`20261109_complete_signup_on_verify.sql`](supabase/migrations/20261109_complete_signup_on_verify.sql) → **Run**（可重複執行，不會動到既有帳號或戳章）。
 套用後，旅人點開驗證信就會直接完成建立並登入，不必再輸入一次密碼和邀請碼。沒套用前頁面仍可用，只是維持舊流程。

@@ -22,7 +22,7 @@
   }
   function monthLabel(month) {
     const [year, number] = String(month || '').split('-');
-    return year && number ? `${year} 年 ${Number(number)} 月` : '';
+    return year && number ? `${year} 年 ${Number(number)} 月` : /^\d{4}$/.test(year) ? `${year} 年` : '';
   }
   // Same scope as the map: a signed-in traveller counts their own records.
   function footprint() {

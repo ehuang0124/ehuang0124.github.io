@@ -49,12 +49,17 @@ create table if not exists public.stamps (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid not null references auth.users (id) on delete cascade,
   place_key    text not null check (char_length(place_key) between 1 and 120),
-  visit_month  date not null check (extract(day from visit_month) = 1),
+  visit_month  date not null check (extract(day from visit_month) = 1 or (extract(month from visit_month) = 1 and extract(day from visit_month) = 2)),
   companions   uuid[] not null default '{}',
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   unique (user_id, place_key, visit_month)
 );
+
+-- Existing projects: allow year-only visits (January 2nd = month not remembered).
+alter table public.stamps drop constraint if exists stamps_visit_month_check;
+alter table public.stamps add constraint stamps_visit_month_check
+  check (extract(day from visit_month) = 1 or (extract(month from visit_month) = 1 and extract(day from visit_month) = 2));
 
 create table if not exists public.custom_cities (
   id         text primary key check (id ~ '^custom-[A-Za-z0-9-]{1,90}$'),
@@ -120,7 +125,10 @@ begin
     raise exception 'a stamp cannot change owner' using errcode = '42501';
   end if;
 
-  if new.visit_month > date_trunc('month', now())::date then
+  -- A remembered month must not be after this month; a year-only visit
+  -- (stored as January 2nd) must not be after this year.
+  if (extract(day from new.visit_month) = 1 and new.visit_month > date_trunc('month', now())::date)
+     or extract(year from new.visit_month) > extract(year from now()) then
     raise exception 'a stamp cannot be in the future' using errcode = '22007';
   end if;
 

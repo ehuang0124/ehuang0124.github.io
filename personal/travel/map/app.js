@@ -64,12 +64,16 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   })();
   const todayDate = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+  // A visit is "YYYY-MM", or just "YYYY" when the traveller doesn't remember the month.
   function validDate(month) {
-    if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '0001-01' || month > today) return false;
+    if (typeof month !== 'string') return false;
+    if (/^\d{4}$/.test(month)) return month >= '0001' && month <= today.slice(0, 4);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || month < '0001-01' || month > today) return false;
     return true;
   }
   function normalizedMonth(value) {
     if (typeof value !== 'string') return null;
+    if (/^\d{4}$/.test(value)) return validDate(value) ? value : null;
     const match = value.match(/^(\d{4}-(?:0[1-9]|1[0-2]))(?:-(\d{2}))?$/);
     if (!match || !validDate(match[1])) return null;
     if (match[2]) {
@@ -1723,13 +1727,16 @@
   const dateValue = $('#visit-date-value');
   const dateYear = $('#date-year');
   const dateMonths = $('#date-months');
+  const dateAction = $('#date-picker-action');
   const currentYear = Number(today.slice(0, 4));
   dateYear.max = currentYear;
   let pickerYear = currentYear;
+  const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   function renderDateValue() {
     const valid = validDate(dateInput.value);
     const [year, month] = dateInput.value.split('-');
-    dateValue.textContent = valid ? `${year} 年 ${Number(month)} 月` : '選擇月份';
+    dateValue.textContent = !valid ? 'Pick a month' : month ? `${MONTH_NAMES[Number(month) - 1].slice(0, 3)} ${Number(year)}` : `${Number(year)} · month unknown`;
+    dateAction.textContent = valid ? 'Change' : 'Pick';
     datePickerToggle.setAttribute('aria-invalid', String(!valid));
     return valid;
   }
@@ -1745,14 +1752,25 @@
       if (!button) {
         button = document.createElement('button');
         button.type = 'button';
-        button.textContent = `${String(month).padStart(2, '0')}月`;
+        button.textContent = MONTH_NAMES[month - 1].slice(0, 3);
         dateMonths.append(button);
       }
       button.dataset.month = value;
       button.disabled = value > today;
-      button.setAttribute('aria-label', `${pickerYear}年${month}月`);
+      button.setAttribute('aria-label', `${MONTH_NAMES[month - 1]} ${pickerYear}`);
       button.setAttribute('aria-pressed', String(dateInput.value === value));
     }
+    let unknown = dateMonths.children[12];
+    if (!unknown) {
+      unknown = document.createElement('button');
+      unknown.type = 'button';
+      unknown.className = 'date-month-unknown';
+      unknown.textContent = "Don't remember the month";
+      dateMonths.append(unknown);
+    }
+    unknown.dataset.month = String(pickerYear).padStart(4, '0');
+    unknown.setAttribute('aria-label', `${pickerYear}, don't remember the month`);
+    unknown.setAttribute('aria-pressed', String(dateInput.value === unknown.dataset.month));
   }
   function closeDatePicker(returnFocus = false) {
     datePickerPanel.hidden = true;
