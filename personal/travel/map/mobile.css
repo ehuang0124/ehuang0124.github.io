@@ -67,9 +67,7 @@
   .map-pop-head{display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px 8px 18px;flex:none}
   .map-pop-dot{width:12px;height:12px;flex:none;border-radius:50%;background:var(--family-tint,var(--ng-red))}
   .map-pop-head h2{min-width:0;margin:0;overflow:hidden;font:900 20px/1.2 var(--ng-sans);text-overflow:ellipsis;white-space:nowrap}
-  .map-pop-count{margin-left:auto;font:700 12px var(--ng-grotesk);color:var(--ng-muted);white-space:nowrap}
-  .map-pop-count b{font-size:18px;color:var(--ng-ink)}
-  .map-pop-close{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--ng-paper);color:var(--ng-ink);font-size:24px;line-height:1}
+  .map-pop-close{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--ng-paper);color:var(--ng-ink);font-size:24px;line-height:1}
   .map-pop-map{flex:none;height:min(46dvh,420px);border-block:1px solid var(--ng-line)}
   .map-pop .map-column{height:100%;border:0}
   .map-pop .map-surface{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important}
@@ -77,12 +75,9 @@
   .map-pop #map-svg{touch-action:none}
   .map-pop .map-zoom{top:10px;right:10px}
   .map-pop .map-zoom button{width:36px;height:36px}
-  /* areas as one dropdown beside the stamped-only switch: no sideways chip strip */
+  /* only the stamped-only switch: no area dropdown, no sideways chip strip */
   .map-pop-tools{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px 6px}
   .map-pop .region-controls{display:none}
-  .region-select{position:relative;flex:1;min-width:0}
-  .region-select:after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-5px;border:solid var(--ng-ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-  .region-select select{width:100%;min-height:44px;padding:0 36px 0 14px;border:1px solid var(--ng-line-strong);border-radius:12px;background:var(--ng-white);color:var(--ng-ink);font:700 14px var(--ng-sans);text-overflow:ellipsis;appearance:none;-webkit-appearance:none}
   .map-pop #visited-filter{flex:none;min-height:44px;padding:0 14px;border-radius:12px;font-size:13px;white-space:nowrap}
   .map-pop-list{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 16px}
   .map-pop .directory-results{flex:none;padding:4px 0 8px}
