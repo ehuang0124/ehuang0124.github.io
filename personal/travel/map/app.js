@@ -412,6 +412,8 @@
     renderRegionIndex();
     renderRecentStamps();
     updateMapPopHead();
+    // The stamp book (book.js) redraws from the same records whenever they move.
+    document.dispatchEvent(new CustomEvent('atlas:stamps'));
   }
   function updateCategoryUI() {
     const spec = CATEGORIES[category];
@@ -2929,6 +2931,39 @@
     friendSelection = button.dataset.friend;
     renderFriends();
   });
+
+  // The stamp book (book.js) is a separate view of the same records. It reads
+  // them only through this handle, so the map and the book can never disagree.
+  function regionName(place) {
+    if (place.category === 'countries' || place.category === 'cities') return REGION_NAMES[place.region] || '其他地區';
+    if (place.category === 'okinawa') return okinawa.regions[place.region]?.zh || '沖繩';
+    if (place.category === 'na' && place.region === 'na-ca') return '加拿大';
+    return CATEGORIES[place.category].regions.find(item => item.id === place.region)?.label || '其他';
+  }
+  window.TravelAtlasApp = {
+    order:CATEGORY_ORDER,
+    title:cat => CATEGORIES[cat]?.title || '',
+    places:cat => catalogue[cat] || [],
+    regionOrder:cat => [...CATEGORIES[cat].regions.filter(item => !['all', 'us', 'ca'].includes(item.id) && !item.group).map(item => item.label), ...(cat === 'na' ? ['加拿大'] : [])],
+    regionName,
+    visits:place => visitsOf(place),
+    companions:(place, month) => companionNames(companionsFor(place, month)),
+    signedIn,
+    plate:plateMarkup,
+    motifKind:place => window.TravelAtlasStampArt?.find(place)?.kind || '其他',
+    kinds:() => window.TravelAtlasStampArt?.kinds || [],
+    areaLabel,
+    paint,
+    flag:place => flagImage(place),
+    printedDate,
+    openPlace:key => {
+      const target = CATEGORY_ORDER.find(cat => catalogue[cat].some(place => place.key === key));
+      if (!target) return;
+      if (target !== category) chooseCategory(target);
+      selectPlace(catalogue[target].find(place => place.key === key).id, true, true);
+    },
+    signIn:() => openAccountDialog()
+  };
 
   const requestedCategory = new URLSearchParams(location.search).get('category');
   chooseCategory(Object.hasOwn(CATEGORIES, requestedCategory) ? requestedCategory : 'countries');

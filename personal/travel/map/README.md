@@ -182,6 +182,15 @@ and companions are approved travellers who allow being tagged) and
 
 [`20261110_private_stamps.sql`](supabase/migrations/20261110_private_stamps.sql) replaces the public read policies on `stamps` and `custom_cities` with traveller-only reads (also in `setup.sql`). Apply it to the configured project in the SQL Editor before deploying this page; until then the page hides stamps from visitors, but the public API still returns them. `scripts/test-atlas-stamp-sql.cjs` checks that anonymous and unapproved sessions read nothing while approved travellers still read shared trips.
 
+## Two views: 旅行地圖 and 集章冊
+
+The page has two main views, switched by the tabs in the header (a bottom tab bar on phones). Both read the same records, so a stamp pressed on the map is in the book at once.
+
+- **旅行地圖** (`./`) is where a place is found and stamped: the collections bar, the map, the index, search and the postcard.
+- **集章冊** (`./?view=book`, `book.js` / `book.css`) is where the stamps are kept. A shelf shows each collection's progress and filters the book; stamps can be ordered by area (each area with its own stamped / total, so one city never marks a whole area complete), by date (one stamp per visit, newest year first) or by theme (the plate's subject). 顯示未收藏 adds the places not yet stamped as pale outlines. Each stamp is inked in its place's map colour; opening it lists its visits and companions, and 在地圖上查看 returns to that place on the map. The shared-trips view (一起走過) and backup live in the book too.
+
+`app.js` exposes the records to the book only through `window.TravelAtlasApp` and fires `atlas:stamps` whenever the counts change. `scripts/test-atlas-book.cjs` (jsdom) covers the separate view and its address, the counts matching the map, the three orderings, the missing outlines, a fresh stamp appearing in the book, and the way back to the map.
+
 ## Collection navigation and Okinawa
 
 The atlas now uses a full-screen collection menu instead of layer tabs. Its five
