@@ -567,3 +567,16 @@ a{color:inherit}
 /* Status lines (stamped, synced, recorded) stay for screen readers only; only
    a problem the traveller must act on is shown. Each record keeps its own sync badge. */
 .stamp-feedback:not(.error){position:absolute;width:1px;height:1px;min-height:0;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 分類: 已蓋章 and 下一站 side by side; tap again to clear. */
+.list-filters{display:flex;gap:6px;flex:none}
+.list-filters[hidden],#next-filter[hidden]{display:none}
+#next-filter{height:39px;padding:6px 12px;border:1px solid var(--ng-line);border-radius:999px;background:var(--ng-white);color:var(--ng-ink-soft);font:700 11px var(--ng-sans);white-space:nowrap}
+#next-filter span{margin-left:2px;font-family:var(--ng-grotesk);color:var(--ng-muted)}
+#next-filter:hover{border-color:var(--ng-navy);color:var(--ng-navy)}
+#next-filter[aria-pressed="true"]{background:var(--ng-navy);border-color:var(--ng-navy);color:var(--ng-white)}
+#next-filter[aria-pressed="true"] span{color:inherit}
+/* 加入下一站: a quiet second action under the stamp button. */
+.next-toggle{display:block;width:100%;min-height:44px;margin:8px 0 0;border:1px dashed var(--ng-line-strong);border-radius:12px;background:var(--ng-white);color:var(--ng-navy);font:700 13px var(--ng-sans)}
+.next-toggle[hidden]{display:none}
+.next-toggle[aria-pressed="true"]{border-style:solid;border-color:var(--ng-navy);background:var(--ng-navy-soft)}
+.next-toggle:disabled{opacity:.5;cursor:not-allowed}
