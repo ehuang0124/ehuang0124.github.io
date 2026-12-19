@@ -43,12 +43,8 @@ const pause = () => new Promise(r => setTimeout(r, 30));
   $('#tab-okinawa').click();
   $('#region-controls [data-region="naha"]').click();
   assert([...d.querySelectorAll('#place-list .place-item')].length < 49);
-  // The phone map's area dropdown follows the chips and drives the same filter.
-  assert.equal($('#region-select').value, 'naha', 'dropdown follows the chosen area');
-  assert.equal($('#region-select').options.length, d.querySelectorAll('#region-controls button').length, 'one option per area chip');
-  $('#region-select').value = 'all';
-  $('#region-select').dispatchEvent(new w.Event('change', {bubbles:true}));
-  assert.equal($('#region-controls [aria-pressed="true"]').dataset.region, 'all', 'dropdown changes the area');
+  $('#region-controls [data-region="all"]').click();
+  assert.equal($('#region-controls [aria-pressed="true"]').dataset.region, 'all');
   assert.equal([...d.querySelectorAll('#place-list .place-item')].length, 49);
   $('#region-controls [data-region="naha"]').click();
   $('#place-search').value = '首里';

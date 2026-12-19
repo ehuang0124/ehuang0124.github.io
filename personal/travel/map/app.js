@@ -736,26 +736,6 @@
       fragment.append(button);
     });
     container.replaceChildren(fragment);
-    // The phone map offers the same areas as one dropdown instead of a
-    // sideways strip of chips.
-    const select = $('#region-select');
-    const options = [];
-    let optgroup = null;
-    for (const node of container.children) {
-      if (node.classList.contains('region-group')) {
-        optgroup = document.createElement('optgroup');
-        optgroup.label = node.textContent;
-        options.push(optgroup);
-        continue;
-      }
-      const option = document.createElement('option');
-      option.value = node.dataset.region;
-      option.textContent = `${node.firstChild.textContent}（${node.lastChild.textContent}）`;
-      option.selected = node.dataset.region === region;
-      (optgroup || { append:item => options.push(item) }).append(option);
-    }
-    select.replaceChildren(...options);
-    select.value = region;
   }
   function matchesRegion(place, target = region) {
     if (target === 'all') return true;
@@ -1160,8 +1140,6 @@
     if (!mapPop.open) return;
     const places = catalogue[category].filter(place => matchesRegion(place));
     $('#map-pop-title').textContent = regionLabel();
-    $('#map-pop-visited').textContent = places.filter(isStamped).length;
-    $('#map-pop-total').textContent = places.length;
     paint(mapPop, places[0]);
   }
   // Returns true when this call opened it, so the caller can frame the map for
@@ -1617,7 +1595,6 @@
     target.focus();
     target.click();
   }));
-  $('#region-select').addEventListener('change', event => chooseRegion(event.target.value));
   $('#region-controls').addEventListener('click',event => {
     const button = event.target.closest('button[data-region]');
     if (button) chooseRegion(button.dataset.region);
