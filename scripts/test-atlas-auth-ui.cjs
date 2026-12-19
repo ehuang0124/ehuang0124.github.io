@@ -99,9 +99,9 @@ const root = path.resolve(__dirname, '..');
       assert((await page.locator('#place-name').textContent()).includes('中國'));
       // On narrow screens a place selection opens the postcard dialog; close it
       // before continuing with the account flow behind it.
-      if (await page.locator('#mobile-stamp-dialog').evaluate(dialog => dialog.open)) {
+      if (await page.locator('#mobile-stamp').evaluate(panel => !panel.hidden)) {
         await page.locator('#mobile-stamp-close').click();
-        await page.locator('#mobile-stamp-dialog').waitFor({ state:'hidden' });
+        await page.locator('#mobile-stamp').waitFor({ state:'hidden' });
       }
       await page.locator('#sign-in').click();
       assert.equal(await page.getByRole('tablist', { name:'帳號操作' }).count(), 1);

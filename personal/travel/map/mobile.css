@@ -12,11 +12,10 @@
 
 /* Phones: index first, map on demand. The 地點索引 block is the home screen
    (search, region cards, recent stamps); choosing a region pops the real map,
-   region chips and destination list out in #map-pop, and the real detail panel
-   rides in a bottom sheet (#mobile-stamp-dialog) inside it. Desktop keeps the
+   region chips and destination list out in #map-pop, and a chosen place swaps
+   the list for the real detail panel (#mobile-stamp) in that same view. Desktop keeps the
    side-by-side board, so everything here is phone-only. */
-.region-index,.recent-stamps,.map-open,.map-pop,.sheet-toggle,.sheet-steps,.mobile-stamp-close{display:none}
-.mobile-stamp-dialog{border:0;padding:0}
+.region-index,.recent-stamps,.map-open,.map-pop,.sheet-steps,.mobile-stamp-close{display:none}
 @media(max-width:700px){
   /* ---- home ---- */
   .atlas-board{border:0;background:transparent;overflow:visible}
@@ -88,49 +87,50 @@
   .map-pop-list{display:flex;flex-direction:column;flex:1;min-height:0;padding:0 16px}
   .map-pop .directory-results{flex:none;padding:4px 0 8px}
   .map-pop .place-list{flex:1;min-height:0;max-height:none;grid-template-columns:1fr;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-  .map-pop.sheet-open .place-list{padding-bottom:230px}
   .map-tooltip.pinned{padding:6px 10px;border-radius:10px;font:700 13px var(--ng-sans);white-space:nowrap}
   .map-tooltip.pinned:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--ng-ink)}
   .map-tooltip.pinned.below:after{bottom:auto;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:var(--ng-ink)}
 
-  /* ---- bottom sheet: the real detail panel ---- */
-  .map-pop .mobile-stamp-dialog[open]{display:block;position:absolute;inset:auto 0 0;z-index:5;width:100%;max-width:none;max-height:calc(100% - 64px);margin:0;padding:0;border:0;border-radius:16px 16px 0 0;background:var(--ng-white);overflow:auto;overscroll-behavior:contain;box-shadow:0 -10px 30px -12px rgba(16,27,37,.35);animation:sheet-in .28s cubic-bezier(.2,.8,.2,1);--stamp-ink:var(--family-deep,#2b4f7a)}
-  @keyframes sheet-in{from{transform:translateY(100%)}}
-  .mobile-stamp-dialog .stamp-panel{display:block;border:0;background:transparent}
-  .mobile-stamp-dialog .stamp-panel-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;min-height:30px;padding:0 6px 0 0;border:0;background:var(--ng-white)}
-  .mobile-stamp-dialog .stamp-panel-label{display:none}
-  .mobile-stamp-dialog .sheet-steps{display:flex;align-items:center;gap:2px;margin-right:4px}
-  .sheet-step{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--ng-line);border-radius:50%;background:var(--ng-white);color:var(--family-deep,var(--ng-ink));font:700 18px/1 var(--ng-sans)}
+  /* ---- the chosen place: the panel takes the list's place, one layer only ---- */
+  .map-pop.sheet-open :is(.map-pop-tools,.map-pop-list){display:none}
+  .map-pop .mobile-stamp{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;--stamp-ink:var(--family-deep,#2b4f7a)}
+  .map-pop .mobile-stamp[hidden]{display:none}
+  .mobile-stamp .stamp-panel{display:block;border:0;background:transparent}
+  .mobile-stamp .stamp-panel-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 12px 6px 8px;border:0;background:var(--ng-white)}
+  .mobile-stamp .stamp-panel-label{display:none}
+  .mobile-stamp .sheet-steps{display:flex;align-items:center;gap:2px}
+  .sheet-step{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--ng-line);border-radius:50%;background:var(--ng-white);color:var(--family-deep,var(--ng-ink));font:700 18px/1 var(--ng-sans)}
   .sheet-step:disabled{opacity:.3}
-  .sheet-position{min-width:42px;text-align:center;font:700 10px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-muted)}
-  .sheet-toggle{display:block;flex:1;align-self:stretch;min-height:30px;border:0;background:transparent;cursor:grab;touch-action:none}
-  .sheet-toggle:before{content:"";display:block;width:40px;height:5px;margin:0 auto;border-radius:999px;background:var(--ng-line-strong)}
-  .mobile-stamp-close{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:var(--ng-paper);color:var(--ng-ink);font-size:22px;line-height:1}
-  .mobile-stamp-dialog .stamp-panel-inner{display:block;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
-  .mobile-stamp-dialog .place-heading{cursor:pointer}
-  .mobile-stamp-dialog .place-heading h2{font-size:24px;line-height:1.2}
-  .mobile-stamp-dialog .place-heading #place-en{margin-top:2px}
-  .mobile-stamp-dialog .place-heading #place-location{margin-top:3px}
-  .mobile-stamp-dialog .impression-paper{min-height:220px;margin:14px 0}
-  .mobile-stamp-dialog .stamp-fields{margin:0}
-  .mobile-stamp-dialog .companion-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .mobile-stamp-dialog .companion-manage{width:auto;min-height:40px;padding:5px 10px;font-size:11px}
-  .mobile-stamp-dialog .stamp-button{min-height:52px;border-radius:12px;font-size:15px}
-  .mobile-stamp-dialog .stamp-button:not(.locked){background:var(--family-deep,#2b4f7a);border-color:var(--family-deep,#2b4f7a)}
-  .mobile-stamp-dialog .stamp-button:not(.locked):hover{background:var(--family-ink,#17304c)}
-  .mobile-stamp-dialog[data-sheet="full"] .stamp-button{position:sticky;bottom:8px;z-index:1}
-  .mobile-stamp-dialog .stamp-history{margin-top:12px}
-  /* Peek: name, month and the stamp button only; everything else waits for a pull up. */
-  .mobile-stamp-dialog[data-sheet="peek"] :is(.impression-paper,.stamp-signatures,#visit-date-label,.companion-block,.stamp-history,.delete-city,.legacy-note){display:none!important}
-  .mobile-stamp-dialog[data-sheet="peek"] .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px;align-items:stretch;margin-top:12px}
-  .mobile-stamp-dialog[data-sheet="peek"] .date-stamp-picker{margin:0}
-  .mobile-stamp-dialog[data-sheet="peek"] .date-picker-toggle{height:100%;min-height:52px;border-radius:12px}
-  .mobile-stamp-dialog[data-sheet="peek"] .date-picker-action{display:none}
-  .mobile-stamp-dialog[data-sheet="peek"] .date-picker-toggle{gap:6px;padding-inline:10px}
-  .mobile-stamp-dialog[data-sheet="peek"] .date-picker-value{font-size:13px;white-space:nowrap}
-  .mobile-stamp-dialog[data-sheet="peek"] .stamp-button{margin:0;padding-inline:12px;font-size:14px;white-space:nowrap}
-  .mobile-stamp-dialog[data-sheet="peek"] .stamp-button-arrow{display:none}
-  .mobile-stamp-dialog[data-sheet="peek"] .stamp-feedback{grid-column:1/-1;margin:0}
+  .sheet-position{min-width:46px;text-align:center;font:700 11px var(--ng-grotesk);letter-spacing:.04em;color:var(--ng-muted)}
+  .mobile-stamp-close{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--ng-paper);color:var(--ng-ink);font:700 14px var(--ng-sans)}
+  .mobile-stamp-close span{font-size:16px;line-height:1}
+  /* name, then month + stamp button, then the rest to scroll down to */
+  .mobile-stamp .stamp-panel-inner{display:flex;flex-direction:column;padding:0 16px calc(16px + env(safe-area-inset-bottom))}
+  .mobile-stamp .place-heading{order:0}
+  .mobile-stamp .stamp-fields{order:1}
+  .mobile-stamp .impression-paper{order:2}
+  .mobile-stamp :is(.stamp-signatures,.stamp-history,.delete-city){order:3}
+  .mobile-stamp .place-heading h2{font-size:24px;line-height:1.2}
+  .mobile-stamp .place-heading #place-en{margin-top:2px}
+  .mobile-stamp .place-heading #place-location{margin-top:3px}
+  .mobile-stamp .impression-paper{min-height:200px;margin:16px 0 0}
+  .mobile-stamp .stamp-fields{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"date stamp" "panel panel" "msg msg" "who who";gap:0 8px;align-items:stretch;margin:12px 0 0}
+  .mobile-stamp #visit-date-label{display:none}
+  .mobile-stamp .date-stamp-picker{display:contents}
+  .mobile-stamp .date-picker-toggle{grid-area:date;height:100%;min-height:52px;gap:6px;padding-inline:10px;border-radius:12px}
+  .mobile-stamp .date-picker-action{display:none}
+  .mobile-stamp .date-picker-value{font-size:13px;white-space:nowrap}
+  .mobile-stamp .date-picker-panel{grid-area:panel}
+  .mobile-stamp .stamp-button{grid-area:stamp;min-height:52px;margin:0;padding-inline:12px;border-radius:12px;font-size:14px;white-space:nowrap}
+  .mobile-stamp .stamp-button-arrow{display:none}
+  .mobile-stamp .stamp-button:not(.locked){background:var(--family-deep,#2b4f7a);border-color:var(--family-deep,#2b4f7a)}
+  .mobile-stamp .stamp-button:not(.locked):hover{background:var(--family-ink,#17304c)}
+  .mobile-stamp .stamp-feedback{grid-area:msg;margin:6px 0 0}
+  .mobile-stamp .companion-block{grid-area:who;margin:10px 0 0}
+  .mobile-stamp .companion-block:has(#companion-manage[hidden]){display:none}
+  .mobile-stamp .companion-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .mobile-stamp .companion-manage{width:auto;min-height:40px;padding:5px 10px;font-size:11px}
+  .mobile-stamp .stamp-history{margin-top:12px}
 
   /* ---------- hero and board heading: the cards carry the counts ---------- */
   .intro,.section-overline{display:none!important}
@@ -176,7 +176,7 @@
 }
 
 @media(max-width:700px) and (prefers-reduced-motion:reduce){
-  .map-pop[open],.map-pop .mobile-stamp-dialog[open]{animation:none}
+  .map-pop[open]{animation:none}
   .map-point.is-peek .point-halo{animation:none}
 }
 
